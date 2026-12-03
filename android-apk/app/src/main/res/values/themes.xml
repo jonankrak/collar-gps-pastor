@@ -1,0 +1,6 @@
+<resources>
+    <style name="Theme.AppPastor" parent="Theme.AppCompat.DayNight.NoActionBar">
+        <item name="android:statusBarColor">#080e1a</item>
+        <item name="android:navigationBarColor">#080e1a</item>
+    </style>
+</resources>

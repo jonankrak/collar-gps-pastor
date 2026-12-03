@@ -1,0 +1,18 @@
+{
+  "name": "App del Pastor · Collar GPS SIM",
+  "short_name": "App Pastor",
+  "description": "Control en directo del Collar GPS con SIM (LilyGO T-SIM7000G) para pastoreo preventivo de incendios.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0f172a",
+  "theme_color": "#0b1220",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

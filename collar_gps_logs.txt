@@ -1,0 +1,32 @@
+==============================================================================
+REGISTRO DE LOGS · COLLAR GPS CON SIM (LilyGO T-SIM7000G)
+Proyecto 1º Bachillerato · Pastoreo preventivo de incendios (Bizkaia)
+==============================================================================
+[2026-12-03 13:36:31] [BOOT    ] Iniciando LilyGO T-SIM7000G (ESP32 + SIM7000G + GNSS + Zumbador pasivo)
+[2026-12-03 13:36:31] [BOOT    ] Valla virtual inicial: (43.226500, -2.942800) | Radio=50 m | Margen aviso=8 m
+[2026-12-03 13:36:31] [NET     ] Conectando por Internet a wss://broker.emqx.io:8084/mqtt | Canal: TEST-VERIFY-01
+[2026-12-03 13:36:31] [GPS     ] Entorno=A | Lat=43.226483, Lon=-2.942794 | Sats=9 | HDOP=1.24 | Err=1.29m | DistBorde=+48.0m
+[2026-12-03 13:36:31] [NET     ] CONECTADO a Internet · Suscrito a collar-gps-bizkaia/TEST-VERIFY-01/cmd
+[2026-12-03 13:36:35] [VALLA   ] ¡ALARMA! Oveja FUERA de la valla (+18.4 m) · Activando zumbador y enviando alerta
+[2026-12-03 13:36:35] [SMS_TX  ] ENVIADO (U/NB-IoT, retraso ~1.9s) -> C1;1;13:36:35;43.226586;-2.941964;CSQ=20 | Motivo=ALARMA_VALLA
+[2026-12-03 13:36:36] [GPS     ] Entorno=A | Lat=43.226569, Lon=-2.942001 | Sats=12 | HDOP=1.11 | Err=3.08m | DistBorde=-15.2m
+[2026-12-03 13:36:36] [SMS_TX  ] ENVIADO (U/LTE-M, retraso ~3.7s) -> C1;2;13:36:36;43.226569;-2.942001;CSQ=28 | Motivo=PERIODICO
+[2026-12-03 13:36:37] [SMS_TX  ] ENVIADO (U/LTE-M, retraso ~1.8s) -> C1;3;13:36:37;43.226569;-2.942001;CSQ=28 | Motivo=TEST_VERIFICACION
+[2026-12-03 13:36:39] [NET     ] Desconectado del broker MQTT (reintentando automáticamente...)
+[2026-12-03 13:36:39] [BOOT    ] Simulador detenido correctamente.
+[2026-12-03 13:43:09] [BOOT    ] Iniciando LilyGO T-SIM7000G (ESP32 + SIM7000G + GNSS + Zumbador pasivo)
+[2026-12-03 13:43:09] [BOOT    ] Valla virtual inicial: (43.226500, -2.942800) | Radio=50 m | Margen aviso=8 m
+[2026-12-03 13:43:09] [NET     ] Conectando por Internet a wss://broker.emqx.io:8084/mqtt | Canal: COLLAR-BIZKAIA-01
+[2026-12-03 13:43:09] [GPS     ] Entorno=A | Lat=43.226508, Lon=-2.942810 | Sats=12 | HDOP=1.28 | Err=1.53m | DistBorde=+48.8m
+[2026-12-03 13:43:10] [NET     ] CONECTADO a Internet · Suscrito a collar-gps-bizkaia/COLLAR-BIZKAIA-01/cmd
+[2026-12-03 13:43:10] [APP_CMD ] Comando recibido desde App del Pastor: {"cmd": "ping"}
+[2026-12-03 13:43:10] [SMS_TX  ] ENVIADO (U/LTE-M, retraso ~1.6s) -> C1;1;13:43:10;43.226505;-2.942798;CSQ=20 | Motivo=SOLICITUD_PASTOR
+[2026-12-03 13:43:10] [APP_CMD ] Comando recibido desde App del Pastor: {"cmd": "set_fence", "radius_m": 60}
+[2026-12-03 13:43:10] [VALLA   ] Valla actualizada desde móvil -> Centro (43.226500, -2.942800), Radio=60.0 m
+[2026-12-03 13:43:13] [VALLA   ] ¡ALARMA! Oveja FUERA de la valla (+17.7 m) · Activando zumbador y enviando alerta
+[2026-12-03 13:43:13] [SMS_TX  ] FALLO envío (U/LTE-M) -> C1;2;13:43:13;43.226552;-2.941844;CSQ=29 | Motivo=ALARMA_VALLA (sin cobertura/pérdida)
+[2026-12-03 13:43:14] [GPS     ] Entorno=A | Lat=43.226545, Lon=-2.941864 | Sats=13 | HDOP=1.24 | Err=0.81m | DistBorde=-16.0m
+[2026-12-03 13:43:14] [SMS_TX  ] FALLO envío (U/Sin red) -> C1;3;13:43:14;43.226545;-2.941864;CSQ=99 | Motivo=PERIODICO (sin cobertura/pérdida)
+[2026-12-03 13:43:15] [SMS_TX  ] FALLO envío (U/Sin red) -> C1;4;13:43:15;43.226545;-2.941864;CSQ=99 | Motivo=TEST_VERIFICACION (sin cobertura/pérdida)
+[2026-12-03 13:43:17] [NET     ] Desconectado del broker MQTT (reintentando automáticamente...)
+[2026-12-03 13:43:17] [BOOT    ] Simulador detenido correctamente.

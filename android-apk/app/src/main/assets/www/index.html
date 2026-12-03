@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#080e1a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>App del Pastor · Collar GPS SIM</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Cabecera -->
+    <header class="topbar">
+      <div class="brand">
+        <img src="./icon.svg" alt="Collar GPS" class="brand-icon" />
+        <div>
+          <h1>App del Pastor</h1>
+          <div class="sub" id="hdr-channel">Canal: COLLAR-BIZKAIA-01</div>
+        </div>
+      </div>
+      <button id="conn-badge" class="conn-badge" type="button" title="Configurar conexión">
+        <span class="dot"></span>
+        <span id="conn-text">Conectando...</span>
+      </button>
+    </header>
+
+    <!-- Banner estado de valla -->
+    <div id="alert-banner" class="alert-banner ok">
+      <span id="alert-text">Esperando telemetría del collar GPS...</span>
+      <span id="alert-time">--:--:--</span>
+    </div>
+
+    <!-- Contenido principal -->
+    <main class="main-content">
+      <!-- TAB 1: MAPA EN DIRECTO -->
+      <section id="tab-map" class="tab-pane active">
+        <div class="map-wrap">
+          <div id="map"></div>
+          <div class="map-float-top">
+            <button id="btn-layer" class="map-btn" type="button">🛰 Satélite</button>
+            <button id="btn-center-map" class="map-btn" type="button">🎯 Centrar</button>
+          </div>
+        </div>
+
+        <div class="map-hud">
+          <div class="hud-grid">
+            <div class="hud-stat">
+              <div class="k">Borde</div>
+              <div class="v" id="hud-border">-- m</div>
+            </div>
+            <div class="hud-stat">
+              <div class="k">Señal SIM</div>
+              <div class="v" id="hud-csq">--/31</div>
+            </div>
+            <div class="hud-stat">
+              <div class="k">GPS</div>
+              <div class="v" id="hud-sats">-- sat</div>
+            </div>
+            <div class="hud-stat">
+              <div class="k">Batería</div>
+              <div class="v" id="hud-bat">--%</div>
+            </div>
+          </div>
+
+          <div class="action-row">
+            <button id="btn-ping" class="btn btn-green" type="button">📍 Pedir posición</button>
+            <button id="btn-buzzer" class="btn btn-warn" type="button">🔔 Sonar zumbador</button>
+            <button id="btn-toggle-fence" class="btn btn-secondary" type="button">⭕ Ajustar valla</button>
+            <button id="btn-test-escape" class="btn btn-danger" type="button">⚠ Probar fuga</button>
+          </div>
+
+          <div id="fence-drawer" class="fence-drawer">
+            <label>
+              <span>Radio de la valla virtual</span>
+              <strong id="fence-rad-label">50 m</strong>
+            </label>
+            <input id="fence-rad-range" type="range" min="15" max="250" step="5" value="50" />
+            <div style="display:flex; gap:8px; margin-top:8px;">
+              <button id="btn-apply-fence" class="btn btn-sm" style="flex:1;" type="button">Aplicar radio al collar</button>
+              <button id="btn-center-sheep" class="btn btn-secondary btn-sm" type="button">Devolver oveja</button>
+            </div>
+            <div style="font-size:11px; color:var(--muted); margin-top:6px;">
+              Consejo: mantén pulsado o haz doble clic en el mapa para mover el centro de la valla virtual.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: SMS / AVISOS (EXPERIMENTO 2) -->
+      <section id="tab-sms" class="tab-pane">
+        <div class="card">
+          <h2>
+            <span>Resumen Experimento 2 · SMS</span>
+            <button id="btn-export-exp2" class="btn btn-sm btn-secondary" type="button">Exportar CSV</button>
+          </h2>
+          <div class="kv-grid">
+            <div class="kv-box">
+              <div class="label">Mensajes recibidos</div>
+              <div class="val" id="e2-count">0</div>
+            </div>
+            <div class="kv-box">
+              <div class="label">Retraso mediano (P50)</div>
+              <div class="val" id="e2-p50">-- s</div>
+            </div>
+            <div class="kv-box">
+              <div class="label">Retraso P95</div>
+              <div class="val" id="e2-p95">-- s</div>
+            </div>
+            <div class="kv-box">
+              <div class="label">Última red / CSQ</div>
+              <div class="val" id="e2-net">--</div>
+            </div>
+          </div>
+        </div>
+
+        <div id="sms-list" class="sms-list">
+          <div class="empty-state">
+            Todavía no han llegado SMS del collar.<br />
+            Abre <strong>CollarGPS_Simulador.exe</strong> en tu PC usando el mismo código de canal.
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: TELEMETRÍA Y EXPERIMENTOS 1, 2, 3 -->
+      <section id="tab-telemetry" class="tab-pane">
+        <div class="card">
+          <h2>Experimento 1 · Precisión GPS (H1)</h2>
+          <div class="kv-grid">
+            <div class="kv-box">
+              <div class="label">Latitud / Longitud</div>
+              <div class="val" id="t-coords" style="font-size:12px; font-family:Consolas,monospace;">--</div>
+            </div>
+            <div class="kv-box">
+              <div class="label">Satélites / HDOP</div>
+              <div class="val" id="t-sats-hdop">--</div>
+            </div>
+            <div class="kv-box">
+              <div class="label">Error Mediano (P50)</div>
+              <div class="val" id="t-p50">-- m</div>
+            </div>
+            <div class="kv-box">
+              <div class="label">Error P95 (Margen valla)</div>
+              <div class="val" id="t-p95">-- m</div>
+            </div>
+          </div>
+          <div class="pill-group" id="gps-env-pills">
+            <button class="pill-btn" data-env="A" type="button">A · Abierto</button>
+            <button class="pill-btn" data-env="B" type="button">B · Edificios</button>
+            <button class="pill-btn" data-env="C" type="button">C · Árboles</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Experimento 2 · Cobertura SIM (H2)</h2>
+          <div class="kv-grid">
+            <div class="kv-box">
+              <div class="label">Calidad señal (CSQ)</div>
+              <div class="val" id="t-csq">-- / 31</div>
+            </div>
+            <div class="kv-box">
+              <div class="label">Tecnología de red</div>
+              <div class="val" id="t-net">--</div>
+            </div>
+          </div>
+          <div class="csq-bar-track"><div id="csq-fill" class="csq-bar-fill"></div></div>
+          <div style="font-size:11px; color:var(--muted);" id="t-csq-note">Esperando lectura del módem SIM7000G...</div>
+          <div class="pill-group" id="net-place-pills">
+            <button class="pill-btn" data-place="U" type="button">U · Urbano</button>
+            <button class="pill-btn" data-place="V" type="button">V · Valle</button>
+            <button class="pill-btn" data-place="M" type="button">M · Monte</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Experimento 3 · Batería 18650 y Consumo (H3)</h2>
+          <div class="kv-grid">
+            <div class="kv-box">
+              <div class="label">Batería 18650</div>
+              <div class="val" id="t-bat">-- %</div>
+            </div>
+            <div class="kv-box">
+              <div class="label">Potencia media (P)</div>
+              <div class="val" id="t-power">-- W</div>
+            </div>
+            <div class="kv-box">
+              <div class="label">Autonomía estimada</div>
+              <div class="val" id="t-auton">-- h</div>
+            </div>
+            <div class="kv-box">
+              <div class="label">Energía USB acumulada</div>
+              <div class="val" id="t-mwh">-- mWh</div>
+            </div>
+          </div>
+          <div style="font-size:11px; color:var(--muted); margin-top:8px;">Cambiar intervalo de envío en el collar:</div>
+          <div class="pill-group" id="interval-pills">
+            <button class="pill-btn" data-iv="5" type="button">Demo 5s</button>
+            <button class="pill-btn" data-iv="60" type="button">1 min</button>
+            <button class="pill-btn" data-iv="300" type="button">5 min</button>
+            <button class="pill-btn" data-iv="900" type="button">15 min</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: LOGS .TXT Y CONEXIÓN POR INTERNET -->
+      <section id="tab-logs" class="tab-pane">
+        <div class="card">
+          <h2>Conexión por Internet (MQTT WSS)</h2>
+          <div class="field">
+            <label for="inp-channel">Código de Canal (debe coincidir con el .exe del PC)</label>
+            <input id="inp-channel" type="text" value="COLLAR-BIZKAIA-01" autocomplete="off" />
+          </div>
+          <div class="field">
+            <label for="sel-broker">Servidor MQTT en Internet</label>
+            <select id="sel-broker">
+              <option value="wss://broker.emqx.io:8084/mqtt">EMQX Público (wss://broker.emqx.io:8084/mqtt)</option>
+              <option value="wss://test.mosquitto.org:8081/mqtt">Mosquitto Público (wss://test.mosquitto.org:8081/mqtt)</option>
+            </select>
+          </div>
+          <div class="field" style="display:flex; align-items:center; justify-content:space-between;">
+            <label for="chk-sound" style="margin:0;">Alarma sonora y vibración al salir de la valla</label>
+            <input id="chk-sound" type="checkbox" checked style="width:20px; height:20px;" />
+          </div>
+          <button id="btn-connect" class="btn" style="width:100%;" type="button">🌐 Conectar al Collar por Internet</button>
+        </div>
+
+        <div class="card">
+          <h2>
+            <span>Registro de Logs de la App</span>
+            <button id="btn-download-logs" class="btn btn-sm btn-green" type="button">📄 Descargar .txt</button>
+          </h2>
+          <div id="log-console" class="log-console"></div>
+          <div style="display:flex; gap:8px; margin-top:8px;">
+            <button id="btn-clear-logs" class="btn btn-sm btn-secondary" style="flex:1;" type="button">Limpiar consola</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Barra de navegación inferior (estilo Android) -->
+    <nav class="bottom-nav">
+      <button class="nav-item active" data-tab="tab-map" type="button">
+        <span class="ico">🗺</span>
+        <span>Mapa</span>
+      </button>
+      <button class="nav-item" data-tab="tab-sms" type="button">
+        <span class="ico">💬</span>
+        <span>SMS</span>
+        <span id="sms-badge" class="nav-badge">0</span>
+      </button>
+      <button class="nav-item" data-tab="tab-telemetry" type="button">
+        <span class="ico">📊</span>
+        <span>Datos</span>
+      </button>
+      <button class="nav-item" data-tab="tab-logs" type="button">
+        <span class="ico">⚙</span>
+        <span>Logs/Red</span>
+      </button>
+    </nav>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js" crossorigin=""></script>
+  <script src="./app.js"></script>
+</body>
+</html>

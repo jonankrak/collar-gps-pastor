@@ -1,0 +1,82 @@
+name: Compilar APK Android y Publicar Web (GitHub Pages)
+
+on:
+  push:
+    branches: [ "main", "master" ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+jobs:
+  build-android-apk:
+    name: Compilar AppPastor-CollarGPS.apk
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+
+      - name: Sincronizar assets web dentro del proyecto Android
+        run: |
+          mkdir -p android-apk/app/src/main/assets/www
+          cp -r docs/* android-apk/app/src/main/assets/www/
+
+      - name: Configurar Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Configurar Gradle 8.7
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Compilar APK Android
+        working-directory: android-apk
+        run: gradle assembleDebug --no-daemon
+
+      - name: Renombrar APK final
+        run: cp android-apk/app/build/outputs/apk/debug/app-debug.apk AppPastor-CollarGPS.apk
+
+      - name: Subir APK como Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: AppPastor-CollarGPS-APK
+          path: AppPastor-CollarGPS.apk
+
+      - name: Publicar APK descargable directo en Releases
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if gh release view v1.0 >/dev/null 2>&1; then
+            gh release upload v1.0 AppPastor-CollarGPS.apk --clobber
+          else
+            gh release create v1.0 AppPastor-CollarGPS.apk \
+              --title "App del Pastor · Collar GPS SIM (v1.0)" \
+              --notes "Descarga e instala AppPastor-CollarGPS.apk en Android para conectarte por Internet con CollarGPS_Simulador.exe."
+          fi
+
+  deploy-web-pages:
+    name: Publicar App del Pastor en GitHub Pages
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Pages
+        uses: actions/configure-pages@v5
+
+      - name: Subir carpeta docs/
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: './docs'
+
+      - name: Desplegar en GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
