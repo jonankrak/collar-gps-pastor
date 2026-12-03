@@ -12,8 +12,9 @@
   --red: #ef4444;
   --red-bg: rgba(239, 68, 68, 0.18);
   --cyan: #38bdf8;
+  --cyan-bg: rgba(56, 189, 248, 0.16);
   --nav-h: 64px;
-  --top-h: 58px;
+  --top-h: 56px;
 }
 
 * {
@@ -120,8 +121,8 @@ body {
 
 /* Alert Banner */
 .alert-banner {
-  padding: 9px 14px;
-  font-size: 12.5px;
+  padding: 8px 14px;
+  font-size: 12px;
   font-weight: 700;
   display: flex;
   align-items: center;
@@ -141,6 +142,12 @@ body {
   background: #4d2c0b;
   color: #fde68a;
   border-bottom: 1px solid rgba(245, 158, 11, 0.4);
+}
+
+.alert-banner.transfer {
+  background: #0c4a6e;
+  color: #bae6fd;
+  border-bottom: 1px solid rgba(56, 189, 248, 0.45);
 }
 
 .alert-banner.danger {
@@ -166,7 +173,7 @@ body {
   display: none;
   height: 100%;
   overflow-y: auto;
-  padding: 12px 12px 18px;
+  padding: 12px 12px 20px;
 }
 
 .tab-pane.active {
@@ -188,7 +195,7 @@ body {
 .map-wrap {
   position: relative;
   flex: 1;
-  min-height: 260px;
+  min-height: 240px;
 }
 
 #map {
@@ -208,7 +215,7 @@ body {
 }
 
 .map-btn {
-  background: rgba(15, 23, 42, 0.9);
+  background: rgba(15, 23, 42, 0.92);
   color: var(--text);
   border: 1px solid var(--border);
   border-radius: 10px;
@@ -217,6 +224,88 @@ body {
   font-weight: 600;
   cursor: pointer;
   backdrop-filter: blur(6px);
+}
+
+/* Floating Map Picker Bar */
+.pick-bar {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  right: 105px;
+  z-index: 550;
+  background: rgba(8, 14, 26, 0.95);
+  border: 1px solid var(--cyan);
+  border-radius: 12px;
+  padding: 9px 10px;
+  display: none;
+  flex-direction: column;
+  gap: 7px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55);
+}
+
+.pick-bar.open {
+  display: flex;
+}
+
+.pick-title {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--cyan);
+}
+
+.pick-sub {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.pick-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+/* Transfer Progress Banner inside Map HUD */
+.transfer-box {
+  background: rgba(12, 74, 110, 0.45);
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  border-radius: 10px;
+  padding: 8px 10px;
+  margin-bottom: 8px;
+  display: none;
+}
+
+.transfer-box.active {
+  display: block;
+}
+
+.transfer-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #bae6fd;
+}
+
+.transfer-msg {
+  font-size: 11px;
+  color: var(--muted);
+  margin: 3px 0 6px;
+}
+
+.progress-track {
+  height: 8px;
+  background: #0b1324;
+  border-radius: 99px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #0284c7, #22d3ee);
+  transition: width 0.35s;
 }
 
 .map-hud {
@@ -230,26 +319,26 @@ body {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 6px;
-  margin-bottom: 10px;
+  margin-bottom: 8px;
 }
 
 .hud-stat {
   background: var(--card);
   border: 1px solid var(--border);
   border-radius: 10px;
-  padding: 7px 6px;
+  padding: 6px 5px;
   text-align: center;
 }
 
 .hud-stat .k {
-  font-size: 10px;
+  font-size: 9.5px;
   color: var(--muted);
   text-transform: uppercase;
   letter-spacing: 0.4px;
 }
 
 .hud-stat .v {
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 700;
   margin-top: 2px;
 }
@@ -257,14 +346,14 @@ body {
 .action-row {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: 8px;
+  gap: 7px;
 }
 
 .btn {
   border: none;
   border-radius: 10px;
-  padding: 10px 12px;
-  font-size: 12.5px;
+  padding: 9px 11px;
+  font-size: 12px;
   font-weight: 700;
   cursor: pointer;
   color: #fff;
@@ -272,8 +361,8 @@ body {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  min-height: 42px;
+  gap: 5px;
+  min-height: 40px;
 }
 
 .btn:active {
@@ -298,37 +387,15 @@ body {
   background: #15803d;
 }
 
+.btn-cyan {
+  background: #0e7490;
+  border: 1px solid rgba(56, 189, 248, 0.5);
+}
+
 .btn-sm {
-  min-height: 34px;
-  padding: 6px 10px;
-  font-size: 11.5px;
-}
-
-/* Fence Editor Drawer */
-.fence-drawer {
-  margin-top: 8px;
-  padding: 10px;
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  display: none;
-}
-
-.fence-drawer.open {
-  display: block;
-}
-
-.fence-drawer label {
-  display: flex;
-  justify-content: space-between;
-  font-size: 12px;
-  color: var(--muted);
-  margin-bottom: 6px;
-}
-
-.fence-drawer input[type="range"] {
-  width: 100%;
-  accent-color: var(--cyan);
+  min-height: 32px;
+  padding: 5px 9px;
+  font-size: 11px;
 }
 
 /* Cards */
@@ -342,13 +409,14 @@ body {
 
 .card h2 {
   margin: 0 0 8px;
-  font-size: 13px;
+  font-size: 12.5px;
   color: var(--cyan);
   text-transform: uppercase;
   letter-spacing: 0.5px;
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 6px;
 }
 
 .kv-grid {
@@ -369,7 +437,7 @@ body {
 }
 
 .kv-box .val {
-  font-size: 15px;
+  font-size: 14.5px;
   font-weight: 700;
   margin-top: 2px;
 }
@@ -398,6 +466,50 @@ body {
   background: #0284c7;
   border-color: #38bdf8;
   color: #fff;
+}
+
+/* Saved Enclosures List */
+.enc-list {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.enc-item {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 10px 11px;
+}
+
+.enc-item.active-enc {
+  border-color: var(--green);
+  box-shadow: 0 0 0 1px rgba(34, 197, 94, 0.35);
+}
+
+.enc-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 4px;
+}
+
+.enc-name {
+  font-size: 13.5px;
+  font-weight: 700;
+}
+
+.enc-meta {
+  font-size: 11px;
+  color: var(--muted);
+  margin-bottom: 8px;
+  font-family: Consolas, monospace;
+}
+
+.enc-btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
 }
 
 /* Signal bar */
@@ -499,14 +611,28 @@ body {
 }
 
 .field input,
-.field select {
+.field select,
+.field textarea {
   width: 100%;
-  padding: 10px 11px;
+  padding: 9px 10px;
   border-radius: 10px;
   border: 1px solid var(--border);
   background: #0b1324;
   color: var(--text);
-  font-size: 14px;
+  font-size: 13.5px;
+  font-family: inherit;
+}
+
+.field textarea {
+  font-family: Consolas, "Courier New", monospace;
+  font-size: 12px;
+  resize: vertical;
+}
+
+.row-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
 }
 
 .log-console {
@@ -527,17 +653,17 @@ body {
 .empty-state {
   text-align: center;
   color: var(--muted);
-  padding: 28px 14px;
-  font-size: 13px;
+  padding: 24px 14px;
+  font-size: 12.5px;
 }
 
-/* Bottom Navigation Bar (Android Style) */
+/* Bottom Navigation Bar (5 tabs Android style) */
 .bottom-nav {
   height: var(--nav-h);
   background: #080e1a;
   border-top: 1px solid var(--border);
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(5, 1fr);
   flex-shrink: 0;
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
@@ -551,14 +677,14 @@ body {
   align-items: center;
   justify-content: center;
   gap: 3px;
-  font-size: 11px;
+  font-size: 10.5px;
   font-weight: 600;
   cursor: pointer;
   position: relative;
 }
 
 .nav-item .ico {
-  font-size: 19px;
+  font-size: 18px;
   line-height: 1;
 }
 
@@ -568,14 +694,14 @@ body {
 
 .nav-badge {
   position: absolute;
-  top: 6px;
-  right: 20%;
+  top: 5px;
+  right: 14%;
   background: var(--red);
   color: #fff;
-  font-size: 9.5px;
+  font-size: 9px;
   font-weight: 700;
-  min-width: 17px;
-  height: 17px;
+  min-width: 16px;
+  height: 16px;
   padding: 0 4px;
   border-radius: 99px;
   display: none;

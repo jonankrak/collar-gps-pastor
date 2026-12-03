@@ -30,3 +30,123 @@ Proyecto 1º Bachillerato · Pastoreo preventivo de incendios (Bizkaia)
 [2026-12-03 13:43:15] [SMS_TX  ] FALLO envío (U/Sin red) -> C1;4;13:43:15;43.226545;-2.941864;CSQ=99 | Motivo=TEST_VERIFICACION (sin cobertura/pérdida)
 [2026-12-03 13:43:17] [NET     ] Desconectado del broker MQTT (reintentando automáticamente...)
 [2026-12-03 13:43:17] [BOOT    ] Simulador detenido correctamente.
+[2026-12-03 13:51:05] [BOOT    ] Iniciando LilyGO T-SIM7000G (ESP32 + SIM7000G + GNSS + Zumbador pasivo)
+[2026-12-03 13:51:05] [BOOT    ] Valla virtual inicial: (43.226500, -2.942800) | Radio=50 m | Margen aviso=8 m
+[2026-12-03 13:51:05] [NET     ] Conectando por Internet a wss://broker.emqx.io:8084/mqtt | Canal: COLLAR-BIZKAIA-01
+[2026-12-03 13:51:05] [GPS     ] Entorno=A | Lat=43.226493, Lon=-2.942797 | Sats=9 | HDOP=1.30 | Err=0.15m | DistBorde=+49.2m
+[2026-12-03 13:51:07] [NET     ] CONECTADO a Internet · Suscrito a collar-gps-bizkaia/COLLAR-BIZKAIA-01/cmd
+[2026-12-03 13:51:10] [GPS     ] Entorno=A | Lat=43.226471, Lon=-2.942770 | Sats=13 | HDOP=0.86 | Err=2.00m | DistBorde=+46.0m
+[2026-12-03 13:51:10] [SMS_TX  ] ENVIADO (U/LTE-M, retraso ~2.1s) -> C1;1;13:51:10;43.226471;-2.942770;CSQ=21 | Motivo=PERIODICO
+[2026-12-03 13:51:15] [GPS     ] Entorno=A | Lat=43.226411, Lon=-2.942763 | Sats=13 | HDOP=1.25 | Err=1.67m | DistBorde=+39.7m
+[2026-12-03 13:51:15] [SMS_TX  ] ENVIADO (U/LTE-M, retraso ~1.3s) -> C1;2;13:51:15;43.226411;-2.942763;CSQ=23 | Motivo=PERIODICO
+[2026-12-03 13:51:20] [GPS     ] Entorno=A | Lat=43.226369, Lon=-2.942717 | Sats=12 | HDOP=0.93 | Err=0.73m | DistBorde=+34.0m
+[2026-12-03 13:51:20] [SMS_TX  ] FALLO envío (U/NB-IoT) -> C1;3;13:51:20;43.226369;-2.942717;CSQ=23 | Motivo=PERIODICO (sin cobertura/pérdida)
+[2026-12-03 13:51:25] [GPS     ] Entorno=A | Lat=43.226337, Lon=-2.942698 | Sats=11 | HDOP=1.12 | Err=0.95m | DistBorde=+30.1m
+[2026-12-03 13:51:25] [SMS_TX  ] ENVIADO (U/LTE-M, retraso ~1.3s) -> C1;4;13:51:25;43.226337;-2.942698;CSQ=20 | Motivo=PERIODICO
+[2026-12-03 13:51:30] [GPS     ] Entorno=A | Lat=43.226257, Lon=-2.942671 | Sats=9 | HDOP=1.22 | Err=2.67m | DistBorde=+21.1m
+[2026-12-03 13:51:30] [SMS_TX  ] ENVIADO (U/LTE-M, retraso ~1.9s) -> C1;5;13:51:30;43.226257;-2.942671;CSQ=26 | Motivo=PERIODICO
+[2026-12-03 13:51:35] [GPS     ] Entorno=A | Lat=43.226219, Lon=-2.942683 | Sats=9 | HDOP=1.31 | Err=2.14m | DistBorde=+17.3m
+[2026-12-03 13:51:35] [SMS_TX  ] ENVIADO (U/LTE-M, retraso ~1.2s) -> C1;6;13:51:35;43.226219;-2.942683;CSQ=23 | Motivo=PERIODICO
+[2026-12-03 13:51:40] [GPS     ] Entorno=A | Lat=43.226155, Lon=-2.942680 | Sats=10 | HDOP=0.86 | Err=1.90m | DistBorde=+10.4m
+[2026-12-03 13:51:40] [SMS_TX  ] ENVIADO (U/LTE-M, retraso ~1.8s) -> C1;7;13:51:40;43.226155;-2.942680;CSQ=21 | Motivo=PERIODICO
+[2026-12-03 13:51:41] [ZUMBADOR] Aviso acústico: oveja a 6.8 m del borde de la valla
+[2026-12-03 13:51:43] [VALLA   ] Oveja de vuelta DENTRO de la valla virtual · Zumbador en silencio
+[2026-12-03 13:51:44] [ZUMBADOR] Aviso acústico: oveja a 6.6 m del borde de la valla
+[2026-12-03 13:51:45] [VALLA   ] Oveja de vuelta DENTRO de la valla virtual · Zumbador en silencio
+[2026-12-03 13:51:45] [GPS     ] Entorno=A | Lat=43.226147, Lon=-2.942662 | Sats=12 | HDOP=1.15 | Err=1.11m | DistBorde=+9.2m
+[2026-12-03 13:51:45] [SMS_TX  ] ENVIADO (U/LTE-M, retraso ~2.4s) -> C1;8;13:51:45;43.226147;-2.942662;CSQ=28 | Motivo=PERIODICO
+[2026-12-03 13:51:50] [GPS     ] Entorno=A | Lat=43.226160, Lon=-2.942635 | Sats=12 | HDOP=0.94 | Err=2.14m | DistBorde=+9.9m
+[2026-12-03 13:51:50] [SMS_TX  ] ENVIADO (U/NB-IoT, retraso ~1.1s) -> C1;9;13:51:50;43.226160;-2.942635;CSQ=27 | Motivo=PERIODICO
+[2026-12-03 13:51:55] [GPS     ] Entorno=A | Lat=43.226211, Lon=-2.942709 | Sats=13 | HDOP=1.12 | Err=2.85m | DistBorde=+17.0m
+[2026-12-03 13:51:55] [SMS_TX  ] ENVIADO (U/NB-IoT, retraso ~3.0s) -> C1;10;13:51:55;43.226211;-2.942709;CSQ=22 | Motivo=PERIODICO
+[2026-12-03 13:51:56] [VALLA   ] Simulación manual de fuga fuera de la valla virtual
+[2026-12-03 13:51:57] [VALLA   ] ¡ALARMA! Oveja FUERA de la valla (+11.4 m) · Activando zumbador y enviando alerta
+[2026-12-03 13:51:57] [SMS_TX  ] ENVIADO (U/NB-IoT, retraso ~3.4s) -> C1;11;13:51:57;43.226567;-2.942048;CSQ=26 | Motivo=ALARMA_VALLA
+[2026-12-03 13:52:00] [GPS     ] Entorno=A | Lat=43.226595, Lon=-2.942074 | Sats=10 | HDOP=1.13 | Err=2.58m | DistBorde=-9.7m
+[2026-12-03 13:52:00] [SMS_TX  ] ENVIADO (U/LTE-M, retraso ~3.5s) -> C1;12;13:52:00;43.226595;-2.942074;CSQ=28 | Motivo=PERIODICO
+[2026-12-03 13:52:05] [GPS     ] Entorno=A | Lat=43.226576, Lon=-2.942135 | Sats=11 | HDOP=0.95 | Err=1.42m | DistBorde=-4.5m
+[2026-12-03 13:52:05] [SMS_TX  ] ENVIADO (U/LTE-M, retraso ~1.7s) -> C1;13;13:52:05;43.226576;-2.942135;CSQ=25 | Motivo=PERIODICO
+[2026-12-03 13:52:09] [ZUMBADOR] Aviso acústico: oveja a 1.1 m del borde de la valla
+[2026-12-03 13:52:10] [GPS     ] Entorno=A | Lat=43.226602, Lon=-2.942205 | Sats=10 | HDOP=1.26 | Err=3.40m | DistBorde=+0.4m
+[2026-12-03 13:52:10] [SMS_TX  ] ENVIADO (U/NB-IoT, retraso ~2.9s) -> C1;14;13:52:10;43.226602;-2.942205;CSQ=23 | Motivo=PERIODICO
+[2026-12-03 13:52:10] [VALLA   ] Oveja movida al centro de la valla virtual
+[2026-12-03 13:52:11] [VALLA   ] Oveja de vuelta DENTRO de la valla virtual · Zumbador en silencio
+[2026-12-03 13:52:13] [VALLA   ] Simulación manual de fuga fuera de la valla virtual
+[2026-12-03 13:52:13] [VALLA   ] ¡ALARMA! Oveja FUERA de la valla (+12.4 m) · Activando zumbador y enviando alerta
+[2026-12-03 13:52:13] [SMS_TX  ] ENVIADO (U/NB-IoT, retraso ~2.5s) -> C1;15;13:52:13;43.226570;-2.942036;CSQ=25 | Motivo=ALARMA_VALLA
+[2026-12-03 13:52:15] [GPS     ] Entorno=A | Lat=43.226563, Lon=-2.942054 | Sats=13 | HDOP=1.25 | Err=2.29m | DistBorde=-10.8m
+[2026-12-03 13:52:15] [SMS_TX  ] ENVIADO (U/LTE-M, retraso ~2.6s) -> C1;16;13:52:15;43.226563;-2.942054;CSQ=23 | Motivo=PERIODICO
+[2026-12-03 13:52:16] [VALLA   ] Oveja movida al centro de la valla virtual
+[2026-12-03 13:52:16] [VALLA   ] Oveja de vuelta DENTRO de la valla virtual · Zumbador en silencio
+[2026-12-03 13:52:18] [VALLA   ] Simulación manual de fuga fuera de la valla virtual
+[2026-12-03 13:52:18] [VALLA   ] ¡ALARMA! Oveja FUERA de la valla (+17.6 m) · Activando zumbador y enviando alerta
+[2026-12-03 13:52:18] [SMS_TX  ] ENVIADO (U/LTE-M, retraso ~1.0s) -> C1;17;13:52:18;43.226570;-2.941972;CSQ=22 | Motivo=ALARMA_VALLA
+[2026-12-03 13:52:20] [GPS     ] Entorno=A | Lat=43.226547, Lon=-2.942018 | Sats=13 | HDOP=1.09 | Err=1.78m | DistBorde=-13.6m
+[2026-12-03 13:52:20] [SMS_TX  ] ENVIADO (U/LTE-M, retraso ~3.5s) -> C1;18;13:52:20;43.226547;-2.942018;CSQ=21 | Motivo=PERIODICO
+[2026-12-03 13:52:22] [VALLA   ] Oveja movida al centro de la valla virtual
+[2026-12-03 13:52:22] [VALLA   ] Oveja de vuelta DENTRO de la valla virtual · Zumbador en silencio
+[2026-12-03 13:52:25] [GPS     ] Entorno=A | Lat=43.226479, Lon=-2.942849 | Sats=9 | HDOP=1.29 | Err=2.97m | DistBorde=+45.4m
+[2026-12-03 13:52:25] [SMS_TX  ] ENVIADO (U/NB-IoT, retraso ~2.5s) -> C1;19;13:52:25;43.226479;-2.942849;CSQ=29 | Motivo=PERIODICO
+[2026-12-03 13:52:30] [GPS     ] Entorno=A | Lat=43.226524, Lon=-2.942850 | Sats=9 | HDOP=1.03 | Err=3.39m | DistBorde=+45.1m
+[2026-12-03 13:52:30] [SMS_TX  ] ENVIADO (U/LTE-M, retraso ~1.8s) -> C1;20;13:52:30;43.226524;-2.942850;CSQ=28 | Motivo=PERIODICO
+[2026-12-03 13:52:35] [GPS     ] Entorno=A | Lat=43.226518, Lon=-2.942794 | Sats=13 | HDOP=0.88 | Err=3.60m | DistBorde=+47.9m
+[2026-12-03 13:52:35] [SMS_TX  ] FALLO envío (U/LTE-M) -> C1;21;13:52:35;43.226518;-2.942794;CSQ=28 | Motivo=PERIODICO (sin cobertura/pérdida)
+[2026-12-03 13:52:40] [GPS     ] Entorno=A | Lat=43.226541, Lon=-2.942763 | Sats=12 | HDOP=0.98 | Err=1.47m | DistBorde=+44.5m
+[2026-12-03 13:52:40] [SMS_TX  ] ENVIADO (U/NB-IoT, retraso ~2.2s) -> C1;22;13:52:40;43.226541;-2.942763;CSQ=27 | Motivo=PERIODICO
+[2026-12-03 13:52:45] [GPS     ] Entorno=A | Lat=43.226556, Lon=-2.942688 | Sats=13 | HDOP=1.20 | Err=2.14m | DistBorde=+39.0m
+[2026-12-03 13:52:45] [SMS_TX  ] ENVIADO (U/LTE-M, retraso ~1.8s) -> C1;23;13:52:45;43.226556;-2.942688;CSQ=21 | Motivo=PERIODICO
+[2026-12-03 13:52:50] [GPS     ] Entorno=A | Lat=43.226511, Lon=-2.942643 | Sats=11 | HDOP=1.17 | Err=1.15m | DistBorde=+37.2m
+[2026-12-03 13:52:50] [SMS_TX  ] ENVIADO (U/NB-IoT, retraso ~1.3s) -> C1;24;13:52:50;43.226511;-2.942643;CSQ=29 | Motivo=PERIODICO
+[2026-12-03 13:52:55] [GPS     ] Entorno=A | Lat=43.226471, Lon=-2.942557 | Sats=11 | HDOP=1.03 | Err=2.34m | DistBorde=+30.1m
+[2026-12-03 13:52:55] [SMS_TX  ] ENVIADO (U/LTE-M, retraso ~2.9s) -> C1;25;13:52:55;43.226471;-2.942557;CSQ=27 | Motivo=PERIODICO
+[2026-12-03 13:53:00] [GPS     ] Entorno=A | Lat=43.226491, Lon=-2.942505 | Sats=9 | HDOP=0.88 | Err=0.12m | DistBorde=+26.1m
+[2026-12-03 13:53:00] [SMS_TX  ] ENVIADO (U/NB-IoT, retraso ~1.6s) -> C1;26;13:53:00;43.226491;-2.942505;CSQ=27 | Motivo=PERIODICO
+[2026-12-03 13:53:02] [EXP2    ] Lugar de cobertura cambiado a M · Monte
+[2026-12-03 13:53:05] [EXP2    ] Lugar de cobertura cambiado a V · Valle
+[2026-12-03 13:53:05] [GPS     ] Entorno=A | Lat=43.226498, Lon=-2.942447 | Sats=9 | HDOP=1.30 | Err=1.64m | DistBorde=+21.4m
+[2026-12-03 13:53:05] [SMS_TX  ] FALLO envío (V/NB-IoT) -> C1;27;13:53:05;43.226498;-2.942447;CSQ=13 | Motivo=PERIODICO (sin cobertura/pérdida)
+[2026-12-03 13:53:05] [EXP2    ] Lugar de cobertura cambiado a U · Urbano (Colegio)
+[2026-12-03 13:53:10] [VALLA   ] ¡ALARMA! Oveja FUERA de la valla (+13.8 m) · Activando zumbador y enviando alerta
+[2026-12-03 13:53:10] [GPS     ] Entorno=A | Lat=43.226844, Lon=-2.942169 | Sats=10 | HDOP=0.93 | Err=2.30m | DistBorde=-13.8m
+[2026-12-03 13:53:10] [SMS_TX  ] ENVIADO (U/NB-IoT, retraso ~3.1s) -> C1;28;13:53:10;43.226844;-2.942169;CSQ=27 | Motivo=ALARMA_VALLA
+[2026-12-03 13:53:12] [VALLA   ] Oveja de vuelta DENTRO de la valla virtual · Zumbador en silencio
+[2026-12-03 13:53:15] [GPS     ] Entorno=A | Lat=43.226485, Lon=-2.942842 | Sats=10 | HDOP=1.16 | Err=3.55m | DistBorde=+46.2m
+[2026-12-03 13:53:15] [SMS_TX  ] ENVIADO (U/LTE-M, retraso ~1.6s) -> C1;29;13:53:15;43.226485;-2.942842;CSQ=22 | Motivo=PERIODICO
+[2026-12-03 13:53:20] [GPS     ] Entorno=A | Lat=43.226448, Lon=-2.942939 | Sats=12 | HDOP=1.13 | Err=1.47m | DistBorde=+37.3m
+[2026-12-03 13:53:20] [SMS_TX  ] ENVIADO (U/LTE-M, retraso ~2.4s) -> C1;30;13:53:20;43.226448;-2.942939;CSQ=20 | Motivo=PERIODICO
+[2026-12-03 13:53:25] [GPS     ] Entorno=A | Lat=43.226465, Lon=-2.943032 | Sats=11 | HDOP=0.99 | Err=1.27m | DistBorde=+30.8m
+[2026-12-03 13:53:25] [SMS_TX  ] ENVIADO (U/LTE-M, retraso ~2.3s) -> C1;31;13:53:25;43.226465;-2.943032;CSQ=29 | Motivo=PERIODICO
+[2026-12-03 13:53:27] [APP_CMD ] Comando recibido desde App del Pastor: {"cmd": "ping"}
+[2026-12-03 13:53:27] [SMS_TX  ] ENVIADO (U/NB-IoT, retraso ~3.1s) -> C1;32;13:53:27;43.226482;-2.943074;CSQ=28 | Motivo=SOLICITUD_PASTOR
+[2026-12-03 13:53:30] [GPS     ] Entorno=A | Lat=43.226485, Lon=-2.943138 | Sats=12 | HDOP=1.14 | Err=3.88m | DistBorde=+22.6m
+[2026-12-03 13:53:30] [SMS_TX  ] ENVIADO (U/NB-IoT, retraso ~1.9s) -> C1;33;13:53:30;43.226485;-2.943138;CSQ=25 | Motivo=PERIODICO
+[2026-12-03 13:53:34] [APP_CMD ] Comando recibido desde App del Pastor: {"cmd": "set_fence", "radius_m": 110}
+[2026-12-03 13:53:34] [VALLA   ] Valla actualizada desde móvil -> Centro (43.226500, -2.942800), Radio=110.0 m
+[2026-12-03 13:53:35] [GPS     ] Entorno=A | Lat=43.226556, Lon=-2.943099 | Sats=10 | HDOP=0.88 | Err=2.97m | DistBorde=+85.0m
+[2026-12-03 13:53:35] [SMS_TX  ] ENVIADO (U/LTE-M, retraso ~1.6s) -> C1;34;13:53:35;43.226556;-2.943099;CSQ=20 | Motivo=PERIODICO
+[2026-12-03 13:53:38] [APP_CMD ] Comando recibido desde App del Pastor: {"cmd": "set_fence", "radius_m": 45}
+[2026-12-03 13:53:38] [VALLA   ] Valla actualizada desde móvil -> Centro (43.226500, -2.942800), Radio=45.0 m
+[2026-12-03 13:53:40] [GPS     ] Entorno=A | Lat=43.226602, Lon=-2.943104 | Sats=13 | HDOP=1.13 | Err=1.85m | DistBorde=+17.9m
+[2026-12-03 13:53:40] [SMS_TX  ] ENVIADO (U/LTE-M, retraso ~2.4s) -> C1;35;13:53:40;43.226602;-2.943104;CSQ=20 | Motivo=PERIODICO
+[2026-12-03 13:53:45] [GPS     ] Entorno=A | Lat=43.226671, Lon=-2.943145 | Sats=13 | HDOP=1.15 | Err=5.35m | DistBorde=+11.2m
+[2026-12-03 13:53:45] [SMS_TX  ] ENVIADO (U/LTE-M, retraso ~2.1s) -> C1;36;13:53:45;43.226671;-2.943145;CSQ=25 | Motivo=PERIODICO
+[2026-12-03 13:53:50] [NET     ] Desconectado del broker MQTT (reintentando automáticamente...)
+[2026-12-03 13:53:50] [BOOT    ] Simulador detenido correctamente.
+[2026-12-03 14:03:06] [BOOT    ] Iniciando LilyGO T-SIM7000G (ESP32 + SIM7000G + GNSS + Zumbador pasivo)
+[2026-12-03 14:03:06] [BOOT    ] Recinto inicial: 'Monte Pagasarri' (43.226500, -2.942800) | Radio=50 m
+[2026-12-03 14:03:06] [NET     ] Conectando por Internet a wss://broker.emqx.io:8084/mqtt | Canal: VERIFY-TRANSFER-02
+[2026-12-03 14:03:06] [GPS     ] Entorno=A | Lat=43.226485, Lon=-2.942782 | Sats=10 | HDOP=0.91 | Err=2.89m | Estado=DENTRO
+[2026-12-03 14:03:08] [NET     ] CONECTADO a Internet · Suscrito a collar-gps-bizkaia/VERIFY-TRANSFER-02/cmd
+[2026-12-03 14:03:08] [APP_CMD ] Comando recibido desde App del Pastor: {"cmd": "set_enclosure", "enclosure": {"name": "Recinto Poligono A", "type": "polygon", "vertices": [[43.2267, -2.943], [43.2267, -2.9426], [43.2263, -2.9426], [43.2263, -2.943]]}, "move_sheep": true}
+[2026-12-03 14:03:08] [VALLA   ] Nuevo recinto establecido desde App: 'Recinto Poligono A' [Polígono (4 vértices)] centro (43.226500, -2.942800)
+[2026-12-03 14:03:10] [APP_CMD ] Comando recibido desde App del Pastor: {"cmd": "start_transfer", "target_enclosure": {"name": "Recinto Destino B", "type": "polygon", "vertices": [[43.2267, -2.9423], [43.2267, -2.9419], [43.2263, -2.9419], [43.2263, -2.9423]]}, "speed_mps": 12.0}
+[2026-12-03 14:03:10] [TRASLADO] Iniciado TRASLADO GUIADO -> 'Recinto Destino B' (43.226500, -2.942100) | Distancia=55.8 m | Vel=12.0 m/s
+[2026-12-03 14:03:11] [GPS     ] Entorno=A | Lat=43.226538, Lon=-2.942576 | Sats=13 | HDOP=1.30 | Err=4.50m | Estado=TRASLADO_GUIADO
+[2026-12-03 14:03:11] [SMS_TX  ] ENVIADO (U/NB-IoT, retraso ~1.8s) -> C1;1;14:03:11;43.226538;-2.942576;CSQ=21 | Motivo=PERIODICO
+[2026-12-03 14:03:14] [TRASLADO] ¡TRASLADO COMPLETADO! La oveja ha entrado en 'Recinto Destino B'. Recinto activado como valla virtual.
+[2026-12-03 14:03:14] [SMS_TX  ] ENVIADO (U/NB-IoT, retraso ~1.3s) -> C1;2;14:03:14;43.226550;-2.942284;CSQ=29 | Motivo=TRASLADO_COMPLETADO
+[2026-12-03 14:03:16] [GPS     ] Entorno=A | Lat=43.226528, Lon=-2.942253 | Sats=10 | HDOP=1.13 | Err=2.64m | Estado=AVISO_BORDE
+[2026-12-03 14:03:16] [SMS_TX  ] ENVIADO (U/NB-IoT, retraso ~2.9s) -> C1;3;14:03:16;43.226528;-2.942253;CSQ=28 | Motivo=PERIODICO
+[2026-12-03 14:03:20] [VALLA   ] Oveja DENTRO de 'Recinto Destino B' · Zumbador en silencio
+[2026-12-03 14:03:21] [NET     ] Desconectado del broker MQTT (reintentando automáticamente...)
+[2026-12-03 14:03:21] [BOOT    ] Simulador detenido correctamente.

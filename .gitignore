@@ -6,3 +6,4 @@ simulador_pc/*.spec
 android-apk/.gradle/
 android-apk/app/build/
 android-apk/local.properties
+AppPastor-CollarGPS.apk
