@@ -4,7 +4,7 @@ Simulación interactiva completa basada en el dossier **"El pastor en el bolsill
 
 ## Contenido del proyecto
 
-- **`CollarGPS_Simulador.exe`** — Programa ejecutable de Windows que simula la placa **LilyGO T-SIM7000G** (ESP32 + GNSS + módem LTE-M/NB-IoT + zumbador pasivo + batería 18650), recintos virtuales por coordenadas (**polígono** o **círculo**), **traslado guiado del rebaño** entre recintos con corredor virtual y los **Experimentos 1, 2 y 3** del dossier.
+- **`CollarGPS_Simulador.exe`** — Programa ejecutable de Windows que simula un rebaño multi-collar (**2 a 20 collares LilyGO T-SIM7000G**), recintos virtuales de distintas formas (**polígono libre, rectángulo, triángulo, hexágono, forma en L y círculo**), cálculo del **conjunto de ovejas por las 4 esquinas del mapa** (*izq. abajo, izq. arriba, der. arriba y der. abajo*), **traslado guiado del conjunto**, **intercomunicación real entre collares por Internet (MQTT Mesh)** y los **Experimentos 1, 2 y 3** del dossier.
 - **`collar_gps_logs.txt`** — Archivo de texto donde se guardan automáticamente todos los logs en tiempo real (arranque, GPS, valla virtual, zumbador, tramas SMS `C1;seq;HH:MM:SS;lat;lon;CSQ=xx`, comandos recibidos desde el móvil y resúmenes de experimentos).
 - **`docs/`** — **App del Pastor** (aplicación móvil PWA lista para abrir en navegador o publicar en **GitHub Pages** e instalar en Android como app).
 - **`android-apk/`** — Proyecto nativo de Android (Gradle/WebView) que empaqueta la App del Pastor en un archivo **`.apk`** instalable.

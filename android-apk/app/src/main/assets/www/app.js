@@ -4,38 +4,65 @@
   const TOPIC_PREFIX = "collar-gps-bizkaia";
   const DEFAULT_CHANNEL = "COLLAR-BIZKAIA-01";
   const DEFAULT_BROKER = "wss://broker.emqx.io:8084/mqtt";
-  const STORAGE_ENCLOSURES_KEY = "pastor_saved_enclosures_v1";
+  const STORAGE_ENCLOSURES_KEY = "pastor_saved_enclosures_v3";
 
-  // Ejemplos iniciales en Monte Pagasarri (Bilbao) para probar traslado en 1 toque
+  // Utilidad local para construir vértices de distintas formas en metros
+  function xyToLatLon(refLat, refLon, xM, yM) {
+    const lat = refLat + yM / 110540;
+    const cosLat = Math.max(0.01, Math.cos((refLat * Math.PI) / 180));
+    const lon = refLon + xM / (111320 * cosLat);
+    return [Number(lat.toFixed(6)), Number(lon.toFixed(6))];
+  }
+
+  function buildShapeVertices(shape, cLat, cLon, widthM = 100, heightM = 70, rotDeg = 0) {
+    const hw = Math.max(12, widthM / 2);
+    const hh = Math.max(12, heightM / 2);
+    const r = Math.max(hw, hh);
+    let local = [];
+    if (shape === "rectangle") {
+      local = [[-hw, hh], [hw, hh], [hw, -hh], [-hw, -hh]];
+    } else if (shape === "triangle") {
+      local = [[0, r], [r * 0.92, -r * 0.68], [-r * 0.92, -r * 0.68]];
+    } else if (shape === "hexagon") {
+      for (let k = 0; k < 6; k++) {
+        const a = (60 * k * Math.PI) / 180;
+        local.push([r * Math.cos(a), r * Math.sin(a)]);
+      }
+    } else if (shape === "l_shape") {
+      local = [[-hw, hh], [0, hh], [0, 0], [hw, 0], [hw, -hh], [-hw, -hh]];
+    }
+    const rad = (rotDeg * Math.PI) / 180;
+    const ca = Math.cos(rad);
+    const sa = Math.sin(rad);
+    return local.map(([lx, ly]) => xyToLatLon(cLat, cLon, lx * ca - ly * sa, lx * sa + ly * ca));
+  }
+
+  function makePresetEnclosure(id, name, shape, cLat, cLon, wM, hM, rotDeg = 0) {
+    if (shape === "circle") {
+      return { id, name, type: "circle", shape: "circle", center_lat: cLat, center_lon: cLon, radius_m: wM / 2, vertices: [] };
+    }
+    const vertices = buildShapeVertices(shape, cLat, cLon, wM, hM, rotDeg);
+    return {
+      id,
+      name,
+      type: "polygon",
+      shape,
+      center_lat: cLat,
+      center_lon: cLon,
+      radius_m: Math.round(Math.max(wM, hM) / 2),
+      width_m: wM,
+      height_m: hM,
+      rotation_deg: rotDeg,
+      vertices,
+    };
+  }
+
+  // 4 recintos iniciales de DISTINTAS FORMAS en Monte Pagasarri (Bilbao)
   const PRESET_ENCLOSURES = [
-    {
-      id: "preset-oeste",
-      name: "Prado Oeste (Pagasarri)",
-      type: "polygon",
-      center_lat: 43.2265,
-      center_lon: -2.9428,
-      radius_m: 50,
-      vertices: [
-        [43.22685, -2.94335],
-        [43.22685, -2.94225],
-        [43.22615, -2.94225],
-        [43.22615, -2.94335],
-      ],
-    },
-    {
-      id: "preset-este",
-      name: "Cortafuegos Este (Pagasarri)",
-      type: "polygon",
-      center_lat: 43.2271,
-      center_lon: -2.9412,
-      radius_m: 48,
-      vertices: [
-        [43.22745, -2.94175],
-        [43.2275, -2.94065],
-        [43.22675, -2.94065],
-        [43.22675, -2.9417],
-      ],
-    },
+    makePresetEnclosure("preset-rect", "Cortafuegos Oeste (Rectángulo)", "rectangle", 43.2265, -2.9428, 100, 72, 0),
+    makePresetEnclosure("preset-l", "Parcela Este (Forma en L)", "l_shape", 43.2271, -2.9412, 105, 90, 0),
+    makePresetEnclosure("preset-hex", "Prado Norte (Hexágono)", "hexagon", 43.2277, -2.9426, 95, 95, 15),
+    makePresetEnclosure("preset-tri", "Ladera Sur (Triángulo)", "triangle", 43.2255, -2.9417, 105, 105, 0),
   ];
 
   const params = new URLSearchParams(window.location.search);
@@ -47,16 +74,17 @@
   let prevFenceState = null;
   let unreadSms = 0;
   let activeTab = "tab-map";
+  let showIndividualSheep = true;
 
   const smsHistory = [];
+  const meshHistory = [];
   const logLines = [];
-  const trailCoords = [];
   let savedEnclosures = loadSavedEnclosures();
 
-  // Estado del editor / selector de coordenadas en el mapa
-  let encFormType = "polygon"; // "polygon" | "circle"
+  // Estado del selector / creador de formas
+  let encFormShape = "polygon"; // polygon | rectangle | triangle | hexagon | l_shape | circle
   let pickMode = null; // null | "enclosure" | "transfer"
-  let draftPoints = []; // [[lat, lon], ...]
+  let draftPoints = [];
 
   // Capas de Leaflet
   let map = null;
@@ -64,13 +92,13 @@
   let satLayer = null;
   let isSat = true;
   let activeLayer = null;
-  let warnCircle = null;
   let targetLayer = null;
   let corridorLine = null;
   let corridorBand = null;
-  let p95Circle = null;
-  let sheepMarker = null;
-  let trailLine = null;
+  let flockQuadLayer = null;
+  let flockCornersGroup = null;
+  let sheepLayerGroup = null;
+  let meshLinksGroup = null;
   let draftLayerGroup = null;
   let firstFixCentered = false;
 
@@ -155,7 +183,7 @@
       const gain = ctx.createGain();
       osc.type = kind === "danger" ? "sawtooth" : "sine";
       osc.frequency.value = kind === "danger" ? 920 : kind === "success" ? 1100 : 660;
-      gain.gain.value = 0.13;
+      gain.gain.value = 0.12;
       osc.connect(gain);
       gain.connect(ctx.destination);
       osc.start();
@@ -167,16 +195,14 @@
     activeTab = tabId;
     document.querySelectorAll(".nav-item").forEach((b) => b.classList.toggle("active", b.dataset.tab === tabId));
     document.querySelectorAll(".tab-pane").forEach((p) => p.classList.toggle("active", p.id === tabId));
-    if (tabId === "tab-map" && map) {
-      setTimeout(() => map.invalidateSize(), 120);
-    }
+    if (tabId === "tab-map" && map) setTimeout(() => map.invalidateSize(), 120);
     if (tabId === "tab-sms") {
       unreadSms = 0;
       document.getElementById("sms-badge").classList.remove("show");
     }
   }
 
-  // ---------------- Construcción y parsing de recintos ----------------
+  // ---------------- Construcción de recintos de cualquier forma ----------------
   function parsePolygonTextarea() {
     const raw = document.getElementById("poly-coords").value || "";
     const pts = [];
@@ -191,95 +217,106 @@
     return pts;
   }
 
-  function syncDraftToTextarea() {
-    document.getElementById("poly-coords").value = draftPoints.map((p) => `${p[0].toFixed(6)}, ${p[1].toFixed(6)}`).join("\n");
-    if (draftPoints.length > 0 && encFormType === "circle") {
-      const last = draftPoints[draftPoints.length - 1];
-      document.getElementById("circ-lat").value = last[0].toFixed(6);
-      document.getElementById("circ-lon").value = last[1].toFixed(6);
+  function syncDraftToForm() {
+    if (encFormShape === "polygon") {
+      document.getElementById("poly-coords").value = draftPoints.map((p) => `${p[0].toFixed(6)}, ${p[1].toFixed(6)}`).join("\n");
+    } else if (draftPoints.length > 0) {
+      const c = draftPoints[draftPoints.length - 1];
+      document.getElementById("geom-lat").value = c[0].toFixed(6);
+      document.getElementById("geom-lon").value = c[1].toFixed(6);
     }
   }
 
-  function buildEnclosureFromForm(fallbackName = "Recinto Personalizado") {
-    const name = (document.getElementById("enc-name").value || fallbackName).trim();
-    if (encFormType === "polygon") {
-      const verts = parsePolygonTextarea();
-      if (verts.length < 3) {
-        alert("Un recinto poligonal necesita al menos 3 coordenadas (vértices). Toca el mapa o escríbelas en el cuadro.");
-        return null;
-      }
-      const cLat = verts.reduce((s, v) => s + v[0], 0) / verts.length;
-      const cLon = verts.reduce((s, v) => s + v[1], 0) / verts.length;
-      const maxR = Math.max(...verts.map((v) => haversineM(cLat, cLon, v[0], v[1])));
-      return {
-        id: `enc-${Date.now()}`,
-        name,
-        type: "polygon",
-        center_lat: Number(cLat.toFixed(6)),
-        center_lon: Number(cLon.toFixed(6)),
-        radius_m: Number(Math.max(10, maxR).toFixed(1)),
-        vertices: verts,
-      };
-    } else {
-      const lat = Number(document.getElementById("circ-lat").value);
-      const lon = Number(document.getElementById("circ-lon").value);
-      const rad = Number(document.getElementById("circ-rad").value || 50);
-      if (Number.isNaN(lat) || Number.isNaN(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) {
-        alert("Introduce una latitud y longitud válidas para el centro del recinto.");
-        return null;
-      }
+  function buildEnclosureObject(name, shape, centerLat, centerLon, verts, wM, hM, rotDeg) {
+    if (shape === "circle") {
       return {
         id: `enc-${Date.now()}`,
         name,
         type: "circle",
-        center_lat: Number(lat.toFixed(6)),
-        center_lon: Number(lon.toFixed(6)),
-        radius_m: rad,
+        shape: "circle",
+        center_lat: Number(centerLat.toFixed(6)),
+        center_lon: Number(centerLon.toFixed(6)),
+        radius_m: Number((wM / 2).toFixed(1)),
         vertices: [],
       };
     }
+    const finalVerts =
+      shape === "polygon" ? verts : buildShapeVertices(shape, centerLat, centerLon, wM, hM, rotDeg);
+    if (!finalVerts || finalVerts.length < 3) return null;
+    const cLat = finalVerts.reduce((s, v) => s + v[0], 0) / finalVerts.length;
+    const cLon = finalVerts.reduce((s, v) => s + v[1], 0) / finalVerts.length;
+    const maxR = Math.max(...finalVerts.map((v) => haversineM(cLat, cLon, v[0], v[1])));
+    return {
+      id: `enc-${Date.now()}`,
+      name,
+      type: "polygon",
+      shape,
+      center_lat: Number(cLat.toFixed(6)),
+      center_lon: Number(cLon.toFixed(6)),
+      radius_m: Number(Math.max(12, maxR).toFixed(1)),
+      width_m: wM,
+      height_m: hM,
+      rotation_deg: rotDeg,
+      vertices: finalVerts,
+    };
+  }
+
+  function buildEnclosureFromForm(fallbackName = "Recinto Personalizado") {
+    const name = (document.getElementById("enc-name").value || fallbackName).trim();
+    if (encFormShape === "polygon") {
+      const verts = parsePolygonTextarea();
+      if (verts.length < 3) {
+        alert("Un polígono libre necesita al menos 3 vértices (lat, lon). Toca el mapa o escríbelos.");
+        return null;
+      }
+      return buildEnclosureObject(name, "polygon", 0, 0, verts, 100, 70, 0);
+    }
+    const lat = Number(document.getElementById("geom-lat").value);
+    const lon = Number(document.getElementById("geom-lon").value);
+    const wM = Number(document.getElementById("geom-width").value || 100);
+    const hM = Number(document.getElementById("geom-height").value || 70);
+    const rot = Number(document.getElementById("geom-rot").value || 0);
+    if (Number.isNaN(lat) || Number.isNaN(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) {
+      alert("Introduce una latitud y longitud válidas.");
+      return null;
+    }
+    return buildEnclosureObject(name, encFormShape, lat, lon, [], wM, hM, rot);
   }
 
   function buildEnclosureFromDraft(defaultName) {
     const typedName = (document.getElementById("enc-name").value || "").trim();
     const name = typedName && typedName !== "Recinto Nuevo" ? typedName : defaultName;
-    if (encFormType === "circle") {
-      if (!draftPoints.length) {
-        alert("Toca el mapa para elegir el centro del recinto circular.");
-        return null;
-      }
-      const c = draftPoints[draftPoints.length - 1];
-      const rad = Number(document.getElementById("circ-rad").value || 50);
-      return {
-        id: `enc-${Date.now()}`,
-        name,
-        type: "circle",
-        center_lat: c[0],
-        center_lon: c[1],
-        radius_m: rad,
-        vertices: [],
-      };
-    } else {
+    if (encFormShape === "polygon") {
       if (draftPoints.length < 3) {
-        alert(`Has marcado ${draftPoints.length} punto(s). Toca al menos 3 puntos en el mapa para cerrar el recinto.`);
+        alert(`Has marcado ${draftPoints.length} punto(s). Toca al menos 3 puntos en el mapa para cerrar la forma.`);
         return null;
       }
-      const cLat = draftPoints.reduce((s, v) => s + v[0], 0) / draftPoints.length;
-      const cLon = draftPoints.reduce((s, v) => s + v[1], 0) / draftPoints.length;
-      const maxR = Math.max(...draftPoints.map((v) => haversineM(cLat, cLon, v[0], v[1])));
-      return {
-        id: `enc-${Date.now()}`,
-        name,
-        type: "polygon",
-        center_lat: Number(cLat.toFixed(6)),
-        center_lon: Number(cLon.toFixed(6)),
-        radius_m: Number(Math.max(10, maxR).toFixed(1)),
-        vertices: draftPoints.map((p) => [p[0], p[1]]),
-      };
+      return buildEnclosureObject(name, "polygon", 0, 0, draftPoints, 100, 70, 0);
     }
+    if (!draftPoints.length) {
+      alert("Toca un punto en el mapa para colocar el centro de la forma seleccionada.");
+      return null;
+    }
+    const c = draftPoints[draftPoints.length - 1];
+    const wM = Number(document.getElementById("geom-width").value || 100);
+    const hM = Number(document.getElementById("geom-height").value || 70);
+    const rot = Number(document.getElementById("geom-rot").value || 0);
+    return buildEnclosureObject(name, encFormShape, c[0], c[1], [], wM, hM, rot);
   }
 
-  // ---------------- Mapa Leaflet y Dibujo de Recintos ----------------
+  function setEnclosureShape(shape) {
+    encFormShape = shape;
+    syncPills("#enc-shape-pills .pill-btn", "shape", shape);
+    const isPoly = shape === "polygon";
+    document.getElementById("form-polygon").style.display = isPoly ? "block" : "none";
+    document.getElementById("form-geom").style.display = isPoly ? "none" : "block";
+    const needsHeight = shape === "rectangle" || shape === "l_shape";
+    document.getElementById("geom-h-wrap").style.display = needsHeight ? "block" : "none";
+    document.getElementById("geom-rot-wrap").style.display = shape === "circle" ? "none" : "block";
+    renderDraftOnMap();
+  }
+
+  // ---------------- Mapa Leaflet ----------------
   function initMap() {
     const initialLat = 43.2265;
     const initialLon = -2.9428;
@@ -295,45 +332,18 @@
     });
     satLayer.addTo(map);
 
-    warnCircle = L.circle([initialLat, initialLon], {
-      radius: 42,
-      color: "#f59e0b",
-      fill: false,
-      weight: 1.5,
-      dashArray: "6 5",
-    }).addTo(map);
-
-    p95Circle = L.circle([initialLat, initialLon], {
-      radius: 5,
-      color: "#38bdf8",
-      fill: false,
-      weight: 1.5,
-      dashArray: "3 4",
-    }).addTo(map);
-
-    trailLine = L.polyline([], { color: "#38bdf8", weight: 2.5, opacity: 0.7 }).addTo(map);
+    flockCornersGroup = L.layerGroup().addTo(map);
+    sheepLayerGroup = L.layerGroup().addTo(map);
+    meshLinksGroup = L.layerGroup().addTo(map);
     draftLayerGroup = L.layerGroup().addTo(map);
 
-    const sheepIcon = L.divIcon({
-      className: "sheep-pin",
-      html: `<div style="width:32px;height:32px;border-radius:50%;background:#0f172a;border:3px solid #22c55e;display:flex;align-items:center;justify-content:center;font-size:16px;box-shadow:0 2px 10px rgba(0,0,0,0.6);">🐑</div>`,
-      iconSize: [32, 32],
-      iconAnchor: [16, 16],
-    });
-    sheepMarker = L.marker([initialLat, initialLon], { icon: sheepIcon }).addTo(map);
-    sheepMarker.bindPopup("Collar C1 · Esperando GPS");
-
-    // Clic en el mapa durante modo selección de coordenadas
     map.on("click", (e) => {
       if (!pickMode) return;
       const lat = Number(e.latlng.lat.toFixed(6));
       const lon = Number(e.latlng.lng.toFixed(6));
-      if (encFormType === "circle") {
-        draftPoints = [[lat, lon]];
-      } else {
-        draftPoints.push([lat, lon]);
-      }
-      syncDraftToTextarea();
+      if (encFormShape === "polygon") draftPoints.push([lat, lon]);
+      else draftPoints = [[lat, lon]];
+      syncDraftToForm();
       renderDraftOnMap();
       updatePickBarSubtitle();
     });
@@ -347,48 +357,40 @@
     draftPoints.forEach((pt, idx) => {
       const markerIcon = L.divIcon({
         className: "vtx-pin",
-        html: `<div style="width:22px;height:22px;border-radius:50%;background:#0284c7;border:2px solid #fff;color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,0.6);">${idx + 1}</div>`,
+        html: `<div style="width:22px;height:22px;border-radius:50%;background:#0284c7;border:2px solid #fff;color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;">${idx + 1}</div>`,
         iconSize: [22, 22],
         iconAnchor: [11, 11],
       });
       L.marker(pt, { icon: markerIcon }).addTo(draftLayerGroup);
     });
 
-    if (encFormType === "circle") {
+    if (encFormShape === "polygon") {
+      if (draftPoints.length >= 3) {
+        L.polygon(draftPoints, { color: "#22d3ee", fillColor: "#22d3ee", fillOpacity: 0.18, weight: 2.5, dashArray: "6 4" }).addTo(draftLayerGroup);
+      } else if (draftPoints.length === 2) {
+        L.polyline(draftPoints, { color: "#22d3ee", weight: 2.5, dashArray: "6 4" }).addTo(draftLayerGroup);
+      }
+    } else {
       const c = draftPoints[draftPoints.length - 1];
-      const rad = Number(document.getElementById("circ-rad").value || 50);
-      L.circle(c, {
-        radius: rad,
-        color: "#22d3ee",
-        fillColor: "#22d3ee",
-        fillOpacity: 0.18,
-        weight: 2.5,
-        dashArray: "6 4",
-      }).addTo(draftLayerGroup);
-    } else if (draftPoints.length >= 3) {
-      L.polygon(draftPoints, {
-        color: "#22d3ee",
-        fillColor: "#22d3ee",
-        fillOpacity: 0.18,
-        weight: 2.5,
-        dashArray: "6 4",
-      }).addTo(draftLayerGroup);
-    } else if (draftPoints.length === 2) {
-      L.polyline(draftPoints, { color: "#22d3ee", weight: 2.5, dashArray: "6 4" }).addTo(draftLayerGroup);
+      const wM = Number(document.getElementById("geom-width").value || 100);
+      const hM = Number(document.getElementById("geom-height").value || 70);
+      const rot = Number(document.getElementById("geom-rot").value || 0);
+      const preview = buildEnclosureObject("Preview", encFormShape, c[0], c[1], [], wM, hM, rot);
+      const lyr = drawEnclosureLayer(preview, { color: "#22d3ee", fillColor: "#22d3ee", fillOpacity: 0.2, weight: 2.5, dashArray: "6 4" });
+      if (lyr) lyr.addTo(draftLayerGroup);
     }
   }
 
   function enterPickMode(mode) {
-    pickMode = mode; // "enclosure" | "transfer"
+    pickMode = mode;
     draftPoints = [];
     renderDraftOnMap();
     switchTab("tab-map");
-    const bar = document.getElementById("pick-bar");
-    bar.classList.add("open");
+    document.getElementById("pick-bar").classList.add("open");
     document.getElementById("pick-title").textContent =
       mode === "transfer"
-        ? "🧭 Marca el NUEVO RECINTO destino en el mapa"
-        : "📐 Marca las coordenadas del RECINTO en el mapa";
+        ? `🧭 Marca destino (${encFormShape}) para trasladar TODO el conjunto`
+        : `📐 Marca recinto (${encFormShape}) tocando el mapa`;
     updatePickBarSubtitle();
   }
 
@@ -401,15 +403,15 @@
 
   function updatePickBarSubtitle() {
     const sub = document.getElementById("pick-sub");
-    if (encFormType === "circle") {
-      sub.textContent = draftPoints.length
-        ? `Centro elegido: ${draftPoints[0][0].toFixed(5)}, ${draftPoints[0][1].toFixed(5)} (R=${document.getElementById("circ-rad").value}m)`
-        : "Toca 1 punto en el mapa para situar el centro del recinto circular.";
-    } else {
+    if (encFormShape === "polygon") {
       sub.textContent =
         draftPoints.length === 0
           ? "Toca en el mapa los vértices del recinto (mínimo 3 puntos)."
-          : `${draftPoints.length} vértice(s) marcados${draftPoints.length < 3 ? " · faltan " + (3 - draftPoints.length) : " · ¡listo para aplicar o trasladar!"}`;
+          : `${draftPoints.length} vértice(s)${draftPoints.length < 3 ? " · faltan " + (3 - draftPoints.length) : " · ¡listo!"}`;
+    } else {
+      sub.textContent = draftPoints.length
+        ? `Centro de '${encFormShape}' marcado · puedes ajustar tamaño en Recintos o aplicar ya.`
+        : `Toca 1 punto en el mapa para colocar la forma '${encFormShape}'.`;
     }
   }
 
@@ -424,11 +426,10 @@
   // ---------------- Conexión MQTT por Internet ----------------
   function setConnUI(state, label) {
     const badge = document.getElementById("conn-badge");
-    const txt = document.getElementById("conn-text");
     badge.classList.remove("online", "offline");
     if (state === "online") badge.classList.add("online");
     if (state === "offline") badge.classList.add("offline");
-    txt.textContent = label;
+    document.getElementById("conn-text").textContent = label;
   }
 
   function connectMqtt() {
@@ -450,21 +451,19 @@
     addLog("NET", `Conectando a ${brokerUrl} | Canal: ${channel}`);
 
     const clientId = `app-pastor-${channel}-${Math.floor(Math.random() * 9000 + 1000)}`;
-    client = mqtt.connect(brokerUrl, {
-      clientId,
-      clean: true,
-      connectTimeout: 10000,
-      reconnectPeriod: 3000,
-    });
+    client = mqtt.connect(brokerUrl, { clientId, clean: true, connectTimeout: 10000, reconnectPeriod: 3000 });
 
     client.on("connect", () => {
       connected = true;
       setConnUI("online", "Internet OK");
-      const telTopic = `${TOPIC_PREFIX}/${channel}/telemetry`;
-      const smsTopic = `${TOPIC_PREFIX}/${channel}/sms`;
-      client.subscribe([telTopic, smsTopic], { qos: 1 }, (err) => {
+      const subs = [
+        `${TOPIC_PREFIX}/${channel}/telemetry`,
+        `${TOPIC_PREFIX}/${channel}/sms`,
+        `${TOPIC_PREFIX}/${channel}/mesh/#`,
+      ];
+      client.subscribe(subs, { qos: 1 }, (err) => {
         if (err) addLog("ERROR", `Error suscribiendo: ${err.message}`);
-        else addLog("NET", `Conectado por Internet al canal ${channel}`);
+        else addLog("NET", `Suscrito a telemetría, SMS y malla entre collares (${channel})`);
       });
     });
 
@@ -472,15 +471,11 @@
       connected = false;
       setConnUI("connecting", "Reconectando...");
     });
-
     client.on("close", () => {
       connected = false;
       setConnUI("offline", "Desconectado");
     });
-
-    client.on("error", (err) => {
-      addLog("ERROR", `Error MQTT: ${err?.message || err}`);
-    });
+    client.on("error", (err) => addLog("ERROR", `Error MQTT: ${err?.message || err}`));
 
     client.on("message", (topic, payloadBuf) => {
       let data;
@@ -491,25 +486,24 @@
       }
       if (topic.endsWith("/telemetry")) handleTelemetry(data);
       else if (topic.endsWith("/sms")) handleSms(data);
+      else if (topic.includes("/mesh/")) handleMeshPacket(data);
     });
   }
 
   function sendCommand(payload) {
     if (!client || !connected) {
-      addLog("ERROR", "No conectado a Internet. Revisa la pestaña Red.");
-      alert("Aún no estás conectado al servidor MQTT. Revisa la pestaña Red.");
+      alert("Aún no estás conectado a Internet. Revisa la pestaña Red.");
       return false;
     }
-    const topic = `${TOPIC_PREFIX}/${channel}/cmd`;
-    client.publish(topic, JSON.stringify(payload), { qos: 1 });
-    addLog("CMD_TX", `Enviado al collar: ${JSON.stringify(payload)}`);
+    client.publish(`${TOPIC_PREFIX}/${channel}/cmd`, JSON.stringify(payload), { qos: 1 });
+    addLog("CMD_TX", `Enviado al conjunto: ${JSON.stringify(payload)}`);
     return true;
   }
 
   function applyEnclosureToCollar(enc, moveSheep = true) {
     if (!enc) return;
     if (sendCommand({ cmd: "set_enclosure", enclosure: enc, move_sheep: moveSheep })) {
-      addLog("RECINTO", `Recinto '${enc.name}' enviado al collar (${enc.type})`);
+      addLog("RECINTO", `Recinto '${enc.name}' [${enc.shape || enc.type}] enviado al conjunto`);
       saveOrUpdateEnclosure(enc);
       switchTab("tab-map");
       if (map) map.setView([enc.center_lat, enc.center_lon], 17);
@@ -519,15 +513,8 @@
   function startGuidedTransfer(targetEnc) {
     if (!targetEnc) return;
     const speed = Number(document.getElementById("transfer-speed").value || 4.5);
-    if (
-      sendCommand({
-        cmd: "start_transfer",
-        target_enclosure: targetEnc,
-        speed_mps: speed,
-        corridor_width_m: 14,
-      })
-    ) {
-      addLog("TRASLADO", `Orden de traslado guiado hacia '${targetEnc.name}' (${speed} m/s)`);
+    if (sendCommand({ cmd: "start_transfer", target_enclosure: targetEnc, speed_mps: speed, corridor_width_m: 16 })) {
+      addLog("TRASLADO", `Traslado guiado del conjunto hacia '${targetEnc.name}' (${speed} m/s)`);
       saveOrUpdateEnclosure(targetEnc);
       switchTab("tab-map");
       if (map && lastState) {
@@ -535,71 +522,125 @@
           [lastState.meas_lat, lastState.meas_lon],
           [targetEnc.center_lat, targetEnc.center_lon],
         ]);
-        map.fitBounds(bounds.pad(0.4));
+        map.fitBounds(bounds.pad(0.45));
       }
     }
   }
 
   function saveOrUpdateEnclosure(enc) {
-    const existsIdx = savedEnclosures.findIndex((e) => e.name.toLowerCase() === enc.name.toLowerCase());
-    if (existsIdx >= 0) savedEnclosures[existsIdx] = { ...enc, id: savedEnclosures[existsIdx].id };
+    const idx = savedEnclosures.findIndex((e) => e.name.toLowerCase() === enc.name.toLowerCase());
+    if (idx >= 0) savedEnclosures[idx] = { ...enc, id: savedEnclosures[idx].id };
     else savedEnclosures.unshift(enc);
     persistSavedEnclosures();
     renderSavedEnclosures();
   }
 
-  // ---------------- Procesamiento de Telemetría ----------------
+  // ---------------- Procesamiento de Malla entre Collares (Internet) ----------------
+  function handleMeshPacket(pkt) {
+    const latency = pkt.sent_ms ? Math.max(1, Date.now() - pkt.sent_ms) : 0;
+    const item = {
+      seq: pkt.seq || meshHistory.length + 1,
+      ts: pkt.ts || nowTimeStr(),
+      from_id: pkt.from_id || "C1",
+      to_id: pkt.to_id || "TODOS",
+      type: pkt.type || "SYNC",
+      info: pkt.info || "",
+      latency_ms: latency,
+    };
+    meshHistory.unshift(item);
+    if (meshHistory.length > 40) meshHistory.pop();
+    addLog("MESH_NET", `${item.from_id} → ${item.to_id} [${item.type}] (${item.latency_ms} ms) · ${item.info}`);
+    renderMeshFeed();
+  }
+
+  function renderMeshFeed() {
+    const box = document.getElementById("mesh-list");
+    if (!box || !meshHistory.length) return;
+    document.getElementById("m-lat").textContent = `${meshHistory[0].latency_ms} ms`;
+    box.innerHTML = meshHistory
+      .slice(0, 12)
+      .map(
+        (m) => `
+        <div class="mesh-item">
+          <div class="mh">
+            <span>🔗 ${m.from_id} → ${m.to_id} · ${m.type}</span>
+            <span>${m.ts} · ${m.latency_ms} ms</span>
+          </div>
+          <div class="mb">${m.info}</div>
+        </div>
+      `
+      )
+      .join("");
+  }
+
+  // ---------------- Procesamiento de Telemetría (Conjunto + 4 Esquinas + Mesh) ----------------
   function handleTelemetry(d) {
     lastState = d;
     const enc = d.enclosure || {
-      name: "Recinto Virtual",
+      name: "Recinto",
       type: "circle",
+      shape: "circle",
       center_lat: d.fence_lat,
       center_lon: d.fence_lon,
       radius_m: d.fence_radius_m,
       vertices: [],
     };
+    const fl = d.flock || {
+      count: 1,
+      center_lat: d.meas_lat,
+      center_lon: d.meas_lon,
+      width_m: 0,
+      height_m: 0,
+      inside_count: 1,
+      outside_count: 0,
+      state: d.fence_state,
+      min_border_m: d.dist_border_m,
+      corners: {
+        izq_abajo: { id: "C1", lat: d.meas_lat, lon: d.meas_lon },
+        izq_arriba: { id: "C1", lat: d.meas_lat, lon: d.meas_lon },
+        der_arriba: { id: "C1", lat: d.meas_lat, lon: d.meas_lon },
+        der_abajo: { id: "C1", lat: d.meas_lat, lon: d.meas_lon },
+      },
+      quad: [],
+    };
     const tr = d.transfer || { active: false };
+    const ms = d.mesh || { tx_count: 0, rx_count: 0, active_links: [], recent_events: [] };
 
     // Banner superior
     const banner = document.getElementById("alert-banner");
     const alertText = document.getElementById("alert-text");
-    const alertTime = document.getElementById("alert-time");
-    alertTime.textContent = d.ts || nowTimeStr();
+    document.getElementById("alert-time").textContent = d.ts || nowTimeStr();
 
     banner.classList.remove("ok", "warn", "danger", "transfer");
-    if (d.fence_state === "TRASLADO_GUIADO" && tr.target_enclosure) {
+    if (fl.state === "TRASLADO_GUIADO" && tr.target_enclosure) {
       banner.classList.add("transfer");
-      alertText.textContent = `🧭 Guiando hacia '${tr.target_enclosure.name}' · ${Math.round(tr.progress_pct || 0)}% (${tr.dist_rem_m || 0} m)`;
-    } else if (d.fence_state === "FUERA_VALLA") {
+      alertText.textContent = `🧭 Guiando conjunto (${fl.count} ov) → '${tr.target_enclosure.name}' · ${Math.round(tr.progress_pct || 0)}%`;
+    } else if (fl.state === "FUERA_VALLA") {
       banner.classList.add("danger");
-      alertText.textContent = `🚨 ¡FUERA DE '${enc.name}'! (+${Math.abs(d.dist_border_m).toFixed(1)} m)`;
+      alertText.textContent = `🚨 ¡CONJUNTO FUERA! ${fl.outside_count}/${fl.count} oveja(s) fuera de '${enc.name}'`;
       if (prevFenceState !== "FUERA_VALLA") {
-        addLog("ALARMA", `¡FUGA DETECTADA! Lat=${d.meas_lat}, Lon=${d.meas_lon}`);
+        addLog("ALARMA", `¡FUGA EN EL CONJUNTO! ${fl.outside_count} fuera de '${enc.name}'`);
         playAlertSound("danger");
       }
-    } else if (d.fence_state === "AVISO_BORDE") {
+    } else if (fl.state === "AVISO_BORDE") {
       banner.classList.add("warn");
-      alertText.textContent = `⚠ Zumbador activo: a ${d.dist_border_m.toFixed(1)} m del borde`;
-      if (prevFenceState !== "AVISO_BORDE") {
-        addLog("VALLA", `Aviso acústico en el borde de '${enc.name}'`);
-        playAlertSound("warn");
-      }
+      alertText.textContent = `⚠ Borde del recinto: conjunto a ${fl.min_border_m.toFixed(1)} m del límite`;
+      if (prevFenceState !== "AVISO_BORDE") playAlertSound("warn");
     } else {
       banner.classList.add("ok");
-      alertText.textContent = `✔ Dentro de '${enc.name}' (${d.dist_border_m.toFixed(1)} m al borde)`;
+      alertText.textContent = `✔ Conjunto completo (${fl.count} ov) dentro de '${enc.name}'`;
       if (prevFenceState === "TRASLADO_GUIADO") {
-        addLog("TRASLADO", `¡Traslado completado! El rebaño ya pasta dentro de '${enc.name}'`);
+        addLog("TRASLADO", `¡Conjunto completo dentro de '${enc.name}'!`);
         playAlertSound("success");
       }
     }
-    prevFenceState = d.fence_state;
+    prevFenceState = fl.state;
 
-    // Caja de progreso de traslado guiado en el mapa
+    // Caja de traslado guiado
     const tBox = document.getElementById("transfer-box");
     if (tr.active && tr.target_enclosure) {
       tBox.classList.add("active");
-      document.getElementById("transfer-title").textContent = `🧭 Hacia '${tr.target_enclosure.name}' (${Math.round(tr.progress_pct)}%)`;
+      document.getElementById("transfer-title").textContent = `🧭 Conjunto → '${tr.target_enclosure.name}' (${Math.round(tr.progress_pct)}%)`;
       document.getElementById("transfer-msg").textContent = tr.guidance_msg || `Faltan ${tr.dist_rem_m} m`;
       document.getElementById("transfer-fill").style.width = `${Math.min(100, Math.max(0, tr.progress_pct || 0))}%`;
     } else {
@@ -607,20 +648,40 @@
     }
 
     // HUD del mapa
+    document.getElementById("hud-flock").textContent = `${fl.count} ov · ${Math.round(fl.width_m)}×${Math.round(fl.height_m)}m`;
     document.getElementById("hud-border").textContent = tr.active
       ? `${tr.dist_rem_m} m`
-      : `${d.dist_border_m >= 0 ? "+" : ""}${d.dist_border_m.toFixed(1)} m`;
-    document.getElementById("hud-csq").textContent = d.csq === 99 ? "Sin red" : `${d.csq}/31`;
-    document.getElementById("hud-sats").textContent = `${d.sats} sat`;
+      : `${fl.min_border_m >= 0 ? "+" : ""}${fl.min_border_m.toFixed(1)} m`;
+    document.getElementById("hud-mesh").textContent = `${ms.rx_count} pkt`;
     document.getElementById("hud-bat").textContent = `${Math.round(d.battery_pct)}%`;
 
-    // Actualizar capas del mapa
-    if (map && typeof d.meas_lat === "number" && typeof d.meas_lon === "number") {
+    // Tarjeta del Conjunto y 4 esquinas (Pestaña Recintos)
+    document.getElementById("flock-count-lbl").textContent = `${fl.count} ovejas (C1..C${fl.count})`;
+    document.getElementById("flock-dim-badge").textContent = `${fl.width_m} × ${fl.height_m} m`;
+    const cn = fl.corners;
+    document.getElementById("c-nw-lbl").textContent = `↖ Izq. Arriba (${cn.izq_arriba.id})`;
+    document.getElementById("c-nw-val").textContent = `${cn.izq_arriba.lat.toFixed(5)}, ${cn.izq_arriba.lon.toFixed(5)}`;
+    document.getElementById("c-ne-lbl").textContent = `↗ Der. Arriba (${cn.der_arriba.id})`;
+    document.getElementById("c-ne-val").textContent = `${cn.der_arriba.lat.toFixed(5)}, ${cn.der_arriba.lon.toFixed(5)}`;
+    document.getElementById("c-sw-lbl").textContent = `↙ Izq. Abajo (${cn.izq_abajo.id})`;
+    document.getElementById("c-sw-val").textContent = `${cn.izq_abajo.lat.toFixed(5)}, ${cn.izq_abajo.lon.toFixed(5)}`;
+    document.getElementById("c-se-lbl").textContent = `↘ Der. Abajo (${cn.der_abajo.id})`;
+    document.getElementById("c-se-val").textContent = `${cn.der_abajo.lat.toFixed(5)}, ${cn.der_abajo.lon.toFixed(5)}`;
+
+    // Contadores Mesh
+    document.getElementById("m-counts").textContent = `TX ${ms.tx_count} · RX ${ms.rx_count}`;
+    if (!meshHistory.length && Array.isArray(ms.recent_events) && ms.recent_events.length) {
+      ms.recent_events.forEach((ev) => meshHistory.push(ev));
+      renderMeshFeed();
+    }
+
+    // ---------------- Renderizar mapa ----------------
+    if (map) {
       const fColor = tr.active
         ? "#64748b"
-        : d.fence_state === "DENTRO"
+        : fl.state === "DENTRO"
         ? "#22c55e"
-        : d.fence_state === "AVISO_BORDE"
+        : fl.state === "AVISO_BORDE"
         ? "#f59e0b"
         : "#ef4444";
 
@@ -633,28 +694,9 @@
         dashArray: tr.active ? "6 5" : null,
       }).addTo(map);
 
-      if (!tr.active && enc.type === "circle") {
-        warnCircle.setLatLng([enc.center_lat, enc.center_lon]);
-        warnCircle.setRadius(Math.max(1, enc.radius_m - (d.warning_margin_m || 8)));
-        warnCircle.setStyle({ opacity: 0.9 });
-      } else {
-        warnCircle.setStyle({ opacity: 0 });
-      }
-
-      // Capas de destino y corredor virtual durante traslado guiado
-      if (targetLayer) {
-        map.removeLayer(targetLayer);
-        targetLayer = null;
-      }
-      if (corridorLine) {
-        map.removeLayer(corridorLine);
-        corridorLine = null;
-      }
-      if (corridorBand) {
-        map.removeLayer(corridorBand);
-        corridorBand = null;
-      }
-
+      // Destino y corredor de traslado
+      [targetLayer, corridorLine, corridorBand].forEach((l) => l && map.removeLayer(l));
+      targetLayer = corridorLine = corridorBand = null;
       if (tr.active && tr.target_enclosure) {
         targetLayer = drawEnclosureLayer(tr.target_enclosure, {
           color: "#22d3ee",
@@ -662,44 +704,94 @@
           fillOpacity: 0.2,
           weight: 3,
         }).addTo(map);
-
         const routePts = [
           [tr.start_lat, tr.start_lon],
           [tr.target_enclosure.center_lat, tr.target_enclosure.center_lon],
         ];
-        corridorBand = L.polyline(routePts, {
-          color: "#38bdf8",
-          weight: 22,
-          opacity: 0.18,
-          lineCap: "round",
-        }).addTo(map);
-        corridorLine = L.polyline(routePts, {
-          color: "#38bdf8",
-          weight: 3,
-          dashArray: "8 6",
+        corridorBand = L.polyline(routePts, { color: "#38bdf8", weight: 24, opacity: 0.18, lineCap: "round" }).addTo(map);
+        corridorLine = L.polyline(routePts, { color: "#38bdf8", weight: 3, dashArray: "8 6" }).addTo(map);
+      }
+
+      // Polígono del CONJUNTO (las 4 esquinas: Izq-Abajo, Izq-Arriba, Der-Arriba, Der-Abajo)
+      if (flockQuadLayer) map.removeLayer(flockQuadLayer);
+      flockQuadLayer = null;
+      if (Array.isArray(fl.quad) && fl.quad.length >= 3) {
+        flockQuadLayer = L.polygon(fl.quad, {
+          color: "#facc15",
+          fillColor: "#facc15",
+          fillOpacity: 0.16,
+          weight: 2.5,
+          dashArray: "5 4",
         }).addTo(map);
       }
 
-      p95Circle.setLatLng([d.meas_lat, d.meas_lon]);
-      p95Circle.setRadius(Math.max(1, d.exp1?.p95 || 3));
+      // Etiquetas de las 4 esquinas del conjunto
+      flockCornersGroup.clearLayers();
+      const cornerSpecs = [
+        { key: "izq_abajo", label: "↙SO" },
+        { key: "izq_arriba", label: "↖NO" },
+        { key: "der_arriba", label: "↗NE" },
+        { key: "der_abajo", label: "↘SE" },
+      ];
+      cornerSpecs.forEach(({ key, label }) => {
+        const pt = cn[key];
+        if (!pt) return;
+        const ic = L.divIcon({
+          className: "corner-tag",
+          html: `<div style="background:rgba(15,23,42,0.88);border:1.5px solid #facc15;color:#fef08a;font-size:9.5px;font-weight:700;padding:1px 4px;border-radius:5px;white-space:nowrap;">${label} ${pt.id}</div>`,
+          iconSize: [44, 16],
+          iconAnchor: [22, -6],
+        });
+        L.marker([pt.lat, pt.lon], { icon: ic, interactive: false }).addTo(flockCornersGroup);
+      });
 
-      const pinCol = tr.active ? "#22d3ee" : fColor;
-      sheepMarker.setLatLng([d.meas_lat, d.meas_lon]);
-      sheepMarker.setIcon(
-        L.divIcon({
-          className: "sheep-pin",
-          html: `<div style="width:32px;height:32px;border-radius:50%;background:#0f172a;border:3px solid ${pinCol};display:flex;align-items:center;justify-content:center;font-size:16px;box-shadow:0 2px 10px rgba(0,0,0,0.65);">🐑</div>`,
-          iconSize: [32, 32],
-          iconAnchor: [16, 16],
-        })
-      );
-      sheepMarker.setPopupContent(
-        `<strong>Collar ${d.collar_id} · ${enc.name}</strong><br/>${d.meas_lat.toFixed(6)}, ${d.meas_lon.toFixed(6)}<br/>Estado: ${d.fence_state}<br/>Zumbador: ${d.buzzer_state}`
-      );
+      // Enlaces activos Mesh entre collares por Internet (morado)
+      meshLinksGroup.clearLayers();
+      (ms.active_links || []).forEach((lk) => {
+        L.polyline(
+          [
+            [lk.from_lat, lk.from_lon],
+            [lk.to_lat, lk.to_lon],
+          ],
+          { color: "#e879f9", weight: 2.2, opacity: 0.85, dashArray: "4 4" }
+        ).addTo(meshLinksGroup);
+      });
 
-      trailCoords.push([d.meas_lat, d.meas_lon]);
-      if (trailCoords.length > 90) trailCoords.shift();
-      trailLine.setLatLngs(trailCoords);
+      // Ovejas individuales (o solo centroide del conjunto si se oculta vista individual)
+      sheepLayerGroup.clearLayers();
+      if (showIndividualSheep && Array.isArray(d.sheep)) {
+        d.sheep.forEach((sh) => {
+          const scol = tr.active
+            ? "#22d3ee"
+            : sh.state === "DENTRO"
+            ? "#22c55e"
+            : sh.state === "AVISO_BORDE"
+            ? "#f59e0b"
+            : "#ef4444";
+          const sIcon = L.divIcon({
+            className: "sheep-pin",
+            html: `<div style="width:26px;height:26px;border-radius:50%;background:#0f172a;border:2.5px solid ${scol};color:#fff;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,0.65);">${sh.id}</div>`,
+            iconSize: [26, 26],
+            iconAnchor: [13, 13],
+          });
+          L.marker([sh.lat, sh.lon], { icon: sIcon })
+            .bindPopup(
+              `<strong>Collar ${sh.id}</strong><br/>${sh.lat.toFixed(6)}, ${sh.lon.toFixed(6)}<br/>Estado: ${sh.state}<br/>CSQ: ${sh.csq} | Bat: ${sh.bat}%`
+            )
+            .addTo(sheepLayerGroup);
+        });
+      } else {
+        // Centroide del conjunto
+        const cIcon = L.divIcon({
+          className: "flock-center",
+          html: `<div style="width:36px;height:36px;border-radius:50%;background:#0f172a;border:3px solid #facc15;display:flex;align-items:center;justify-content:center;font-size:16px;box-shadow:0 2px 10px rgba(0,0,0,0.7);">🐑</div>`,
+          iconSize: [36, 36],
+          iconAnchor: [18, 18],
+        });
+        L.marker([fl.center_lat, fl.center_lon], { icon: cIcon })
+          .bindPopup(`<strong>Conjunto (${fl.count} ovejas)</strong><br/>${fl.width_m} × ${fl.height_m} m`)
+          .addTo(sheepLayerGroup);
+      }
 
       if (!firstFixCentered) {
         map.setView([enc.center_lat, enc.center_lon], 17);
@@ -708,7 +800,7 @@
     }
 
     // Pestaña Datos (Experimentos 1, 2 y 3)
-    document.getElementById("t-coords").textContent = `${d.meas_lat.toFixed(6)}, ${d.meas_lon.toFixed(6)}`;
+    document.getElementById("t-coords").textContent = `${fl.center_lat.toFixed(6)}, ${fl.center_lon.toFixed(6)}`;
     document.getElementById("t-sats-hdop").textContent = `${d.sats} sat · HDOP ${d.hdop}`;
     document.getElementById("t-p50").textContent = `${(d.exp1?.p50 ?? 0).toFixed(2)} m`;
     document.getElementById("t-p95").textContent = `${(d.exp1?.p95 ?? 0).toFixed(2)} m`;
@@ -721,8 +813,8 @@
     fill.style.background = csqPct >= 60 ? "#22c55e" : csqPct >= 30 ? "#f59e0b" : "#ef4444";
     document.getElementById("t-csq-note").textContent =
       d.csq === 99
-        ? "Sin cobertura móvil en este instante (CSQ=99)."
-        : `Calidad estimada: ${csqPct}% · Recibidos en sesión: ${d.exp2_ok}/${d.exp2_sent} (${d.exp2_pct}%)`;
+        ? "Sin cobertura móvil (CSQ=99)."
+        : `Calidad: ${csqPct}% · SMS recibidos: ${d.exp2_ok}/${d.exp2_sent} (${d.exp2_pct}%)`;
 
     const pm = d.power || {};
     document.getElementById("t-bat").textContent = `${d.battery_pct.toFixed(1)}% (${pm.voltage_v || "--"} V)`;
@@ -746,28 +838,32 @@
     const box = document.getElementById("saved-enclosures-list");
     if (!box) return;
     if (!savedEnclosures.length) {
-      box.innerHTML = `<div class="empty-state">No hay recintos guardados. Crea uno arriba tocando el mapa o escribiendo coordenadas.</div>`;
+      box.innerHTML = `<div class="empty-state">No hay recintos guardados.</div>`;
       return;
     }
+    const shapeNames = {
+      polygon: "Polígono",
+      rectangle: "Rectángulo",
+      triangle: "Triángulo",
+      hexagon: "Hexágono",
+      l_shape: "Forma en L",
+      circle: "Círculo",
+    };
     const activeName = lastState?.enclosure?.name || "";
     box.innerHTML = savedEnclosures
       .map((enc) => {
         const isCurrent = activeName && activeName.toLowerCase() === enc.name.toLowerCase();
-        const kindTxt =
-          enc.type === "polygon"
-            ? `Polígono (${enc.vertices.length} vértices)`
-            : `Círculo (R=${enc.radius_m} m)`;
+        const tag = shapeNames[enc.shape || enc.type] || enc.type;
         return `
           <div class="enc-item ${isCurrent ? "active-enc" : ""}">
             <div class="enc-head">
               <span class="enc-name">${enc.name} ${isCurrent ? "✔" : ""}</span>
-              <span class="sms-tag">${kindTxt}</span>
+              <span class="sms-tag">${tag}</span>
             </div>
-            <div class="enc-meta">Centro: ${Number(enc.center_lat).toFixed(6)}, ${Number(enc.center_lon).toFixed(6)}</div>
+            <div class="enc-meta">Centro: ${Number(enc.center_lat).toFixed(5)}, ${Number(enc.center_lon).toFixed(5)} · ${enc.vertices?.length ? enc.vertices.length + " vértices" : "R=" + enc.radius_m + "m"}</div>
             <div class="enc-btns">
-              <button class="btn btn-sm btn-cyan" data-act="transfer" data-id="${enc.id}" type="button">🧭 Trasladar ovejas aquí</button>
+              <button class="btn btn-sm btn-cyan" data-act="transfer" data-id="${enc.id}" type="button">🧭 Trasladar conjunto aquí</button>
               <button class="btn btn-sm btn-green" data-act="activate" data-id="${enc.id}" type="button">✔ Fijar</button>
-              <button class="btn btn-sm btn-secondary" data-act="edit" data-id="${enc.id}" type="button">✏ Cargar</button>
               <button class="btn btn-sm btn-danger" data-act="delete" data-id="${enc.id}" type="button">🗑</button>
             </div>
           </div>
@@ -779,15 +875,11 @@
       btn.addEventListener("click", () => {
         const enc = savedEnclosures.find((e) => e.id === btn.dataset.id);
         if (!enc) return;
-        const act = btn.dataset.act;
-        if (act === "transfer") {
-          startGuidedTransfer(enc);
-        } else if (act === "activate") {
+        if (btn.dataset.act === "transfer") startGuidedTransfer(enc);
+        else if (btn.dataset.act === "activate") {
           const mv = document.getElementById("chk-move-sheep")?.checked ?? true;
           applyEnclosureToCollar(enc, mv);
-        } else if (act === "edit") {
-          loadEnclosureIntoForm(enc);
-        } else if (act === "delete") {
+        } else if (btn.dataset.act === "delete") {
           savedEnclosures = savedEnclosures.filter((e) => e.id !== enc.id);
           persistSavedEnclosures();
           renderSavedEnclosures();
@@ -796,41 +888,16 @@
     });
   }
 
-  function loadEnclosureIntoForm(enc) {
-    document.getElementById("enc-name").value = enc.name;
-    setEnclosureFormType(enc.type);
-    if (enc.type === "polygon") {
-      draftPoints = enc.vertices.map((v) => [Number(v[0]), Number(v[1])]);
-      syncDraftToTextarea();
-    } else {
-      document.getElementById("circ-lat").value = enc.center_lat;
-      document.getElementById("circ-lon").value = enc.center_lon;
-      document.getElementById("circ-rad").value = enc.radius_m;
-      document.getElementById("circ-rad-lbl").textContent = `${enc.radius_m} m`;
-      draftPoints = [[enc.center_lat, enc.center_lon]];
-    }
-    renderDraftOnMap();
-  }
-
-  function setEnclosureFormType(type) {
-    encFormType = type;
-    syncPills("#enc-type-pills .pill-btn", "type", type);
-    document.getElementById("form-polygon").style.display = type === "polygon" ? "block" : "none";
-    document.getElementById("form-circle").style.display = type === "circle" ? "block" : "none";
-  }
-
   // ---------------- Procesamiento de SMS ----------------
   function handleSms(pkt) {
     const arrivalTime = nowTimeStr();
     const realDelayS = pkt.sent_epoch_ms ? Math.max(0.1, (Date.now() - pkt.sent_epoch_ms) / 1000) : pkt.simulated_delay_s || 1.0;
     const shownDelay = pkt.simulated_delay_s ?? Number(realDelayS.toFixed(1));
-
     const item = { ...pkt, arrival_time: arrivalTime, delay_s: Number(shownDelay.toFixed(1)) };
     smsHistory.unshift(item);
     if (smsHistory.length > 200) smsHistory.pop();
 
     addLog("SMS_RX", `${item.sms_text} | Llegada=${arrivalTime} | Retraso=${item.delay_s}s | ${item.reason}`);
-
     if (item.reason === "ALARMA_VALLA") playAlertSound("danger");
     else if (item.reason === "TRASLADO_COMPLETADO") playAlertSound("success");
 
@@ -875,7 +942,6 @@
       .join("");
   }
 
-  // ---------------- Descarga de archivos ----------------
   function downloadTextFile(filename, content, mime = "text/plain;charset=utf-8") {
     if (window.AndroidBridge && typeof window.AndroidBridge.saveTextFile === "function") {
       window.AndroidBridge.saveTextFile(filename, content);
@@ -901,7 +967,6 @@
     });
     document.getElementById("conn-badge").addEventListener("click", () => switchTab("tab-logs"));
 
-    // Mapa controles
     document.getElementById("btn-layer").addEventListener("click", () => {
       if (!map) return;
       if (isSat) {
@@ -920,27 +985,46 @@
       if (map && lastState) map.setView([lastState.meas_lat, lastState.meas_lon], 17);
     });
 
-    document.getElementById("btn-ping").addEventListener("click", () => sendCommand({ cmd: "ping" }));
+    document.getElementById("btn-toggle-view").addEventListener("click", () => {
+      showIndividualSheep = !showIndividualSheep;
+      document.getElementById("btn-toggle-view").textContent = showIndividualSheep ? "🐑 Conjunto+Ov" : "🟨 Solo Conjunto";
+      if (lastState) handleTelemetry(lastState);
+    });
+
+    // Acciones de conjunto y malla
+    document.getElementById("btn-regroup").addEventListener("click", () => sendCommand({ cmd: "regroup_flock" }));
+    document.getElementById("btn-regroup-2").addEventListener("click", () => sendCommand({ cmd: "regroup_flock" }));
     document.getElementById("btn-buzzer").addEventListener("click", () => sendCommand({ cmd: "buzzer" }));
-    document.getElementById("btn-test-escape").addEventListener("click", () => sendCommand({ cmd: "force_escape" }));
+    document.getElementById("btn-ping-2").addEventListener("click", () => sendCommand({ cmd: "ping" }));
+    document.getElementById("btn-mesh-test").addEventListener("click", () => sendCommand({ cmd: "mesh_ping" }));
+    document.getElementById("btn-mesh-test-2").addEventListener("click", () => sendCommand({ cmd: "mesh_ping" }));
+    document.getElementById("btn-test-escape").addEventListener("click", () => sendCommand({ cmd: "force_escape", scope: "single" }));
     document.getElementById("btn-center-sheep").addEventListener("click", () => sendCommand({ cmd: "center_sheep" }));
     document.getElementById("btn-cancel-transfer").addEventListener("click", () => sendCommand({ cmd: "cancel_transfer" }));
 
-    // Botones del mapa para marcar recinto o iniciar traslado
+    document.getElementById("btn-flock-plus").addEventListener("click", () => {
+      const cur = lastState?.flock?.count || 6;
+      sendCommand({ cmd: "set_flock_size", count: Math.min(20, cur + 1) });
+    });
+    document.getElementById("btn-flock-minus").addEventListener("click", () => {
+      const cur = lastState?.flock?.count || 6;
+      sendCommand({ cmd: "set_flock_size", count: Math.max(2, cur - 1) });
+    });
+
+    // Selector en mapa
     document.getElementById("btn-map-draw-recinto").addEventListener("click", () => enterPickMode("enclosure"));
     document.getElementById("btn-map-transfer").addEventListener("click", () => enterPickMode("transfer"));
     document.getElementById("btn-open-map-picker").addEventListener("click", () => enterPickMode("enclosure"));
 
-    // Barra flotante de selección en mapa
     document.getElementById("btn-pick-undo").addEventListener("click", () => {
       draftPoints.pop();
-      syncDraftToTextarea();
+      syncDraftToForm();
       renderDraftOnMap();
       updatePickBarSubtitle();
     });
     document.getElementById("btn-pick-clear").addEventListener("click", () => {
       draftPoints = [];
-      syncDraftToTextarea();
+      syncDraftToForm();
       renderDraftOnMap();
       updatePickBarSubtitle();
     });
@@ -961,16 +1045,21 @@
       startGuidedTransfer(enc);
     });
 
-    // Pestaña Recintos (coordenadas manuales)
-    document.querySelectorAll("#enc-type-pills .pill-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        setEnclosureFormType(btn.dataset.type);
-        renderDraftOnMap();
-      });
+    // Selector de formas de recinto
+    document.querySelectorAll("#enc-shape-pills .pill-btn").forEach((btn) => {
+      btn.addEventListener("click", () => setEnclosureShape(btn.dataset.shape));
     });
 
-    document.getElementById("circ-rad").addEventListener("input", (e) => {
-      document.getElementById("circ-rad-lbl").textContent = `${e.target.value} m`;
+    document.getElementById("geom-width").addEventListener("input", (e) => {
+      document.getElementById("geom-w-lbl").textContent = `${e.target.value} m`;
+      renderDraftOnMap();
+    });
+    document.getElementById("geom-height").addEventListener("input", (e) => {
+      document.getElementById("geom-h-lbl").textContent = `${e.target.value} m`;
+      renderDraftOnMap();
+    });
+    document.getElementById("geom-rot").addEventListener("input", (e) => {
+      document.getElementById("geom-rot-lbl").textContent = `${e.target.value}°`;
       renderDraftOnMap();
     });
 
@@ -978,12 +1067,12 @@
       const lat = Number(document.getElementById("add-lat").value);
       const lon = Number(document.getElementById("add-lon").value);
       if (Number.isNaN(lat) || Number.isNaN(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) {
-        alert("Introduce una latitud y longitud válidas (ej: 43.226800 y -2.941900).");
+        alert("Introduce latitud y longitud válidas.");
         return;
       }
       draftPoints = parsePolygonTextarea();
       draftPoints.push([Number(lat.toFixed(6)), Number(lon.toFixed(6))]);
-      syncDraftToTextarea();
+      syncDraftToForm();
       renderDraftOnMap();
       document.getElementById("add-lat").value = "";
       document.getElementById("add-lon").value = "";
@@ -1012,7 +1101,7 @@
       const enc = buildEnclosureFromForm(`Recinto ${savedEnclosures.length + 1}`);
       if (!enc) return;
       saveOrUpdateEnclosure(enc);
-      addLog("RECINTO", `Recinto '${enc.name}' guardado en Mis Recintos`);
+      addLog("RECINTO", `Recinto '${enc.name}' [${enc.shape}] guardado`);
     });
 
     document.getElementById("btn-reset-presets").addEventListener("click", () => {
@@ -1021,7 +1110,7 @@
       renderSavedEnclosures();
     });
 
-    // Pills remotos (Experimentos 1, 2, 3)
+    // Experimentos remotos
     document.querySelectorAll("#gps-env-pills .pill-btn").forEach((btn) => {
       btn.addEventListener("click", () => sendCommand({ cmd: "set_env", gps_env: btn.dataset.env }));
     });
@@ -1032,7 +1121,7 @@
       btn.addEventListener("click", () => sendCommand({ cmd: "set_interval", interval_s: Number(btn.dataset.iv) }));
     });
 
-    // Conexión y Logs
+    // Red y logs
     document.getElementById("inp-channel").value = channel;
     document.getElementById("sel-broker").value = brokerUrl;
     document.getElementById("btn-connect").addEventListener("click", connectMqtt);
@@ -1040,7 +1129,7 @@
     document.getElementById("btn-download-logs").addEventListener("click", () => {
       const header =
         "======================================================================\n" +
-        "REGISTRO DE LOGS · APP DEL PASTOR (Collar GPS con SIM · 1º Bach)\n" +
+        "REGISTRO DE LOGS · APP DEL PASTOR v3 (Rebaño + Malla Internet)\n" +
         `Canal: ${channel} | Exportado: ${nowFullStr()}\n` +
         "======================================================================\n";
       downloadTextFile("app_pastor_logs.txt", header + logLines.join("\n") + "\n");
@@ -1065,11 +1154,8 @@
     initMap();
     bindUI();
     renderSavedEnclosures();
-    // Cargar ejemplo de coordenadas iniciales en el textarea para referencia rápida
-    loadEnclosureIntoForm(savedEnclosures[1] || PRESET_ENCLOSURES[1]);
-    draftPoints = [];
-    renderDraftOnMap();
-    addLog("BOOT", "App del Pastor v2 iniciada · Control de recintos por coordenadas y traslado guiado");
+    setEnclosureShape("polygon");
+    addLog("BOOT", "App del Pastor v3 iniciada · Recintos multiforma, conjunto 4 esquinas y malla Internet");
     connectMqtt();
 
     if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {

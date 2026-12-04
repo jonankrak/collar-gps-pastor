@@ -150,3 +150,178 @@ Proyecto 1º Bachillerato · Pastoreo preventivo de incendios (Bizkaia)
 [2026-12-03 14:03:20] [VALLA   ] Oveja DENTRO de 'Recinto Destino B' · Zumbador en silencio
 [2026-12-03 14:03:21] [NET     ] Desconectado del broker MQTT (reintentando automáticamente...)
 [2026-12-03 14:03:21] [BOOT    ] Simulador detenido correctamente.
+[2026-12-04 11:12:51] [BOOT    ] Iniciando LilyGO T-SIM7000G (ESP32 + SIM7000G + GNSS + Zumbador pasivo)
+[2026-12-04 11:12:51] [BOOT    ] Recinto inicial: 'Monte Pagasarri' (43.226500, -2.942800) | Radio=50 m
+[2026-12-04 11:12:51] [NET     ] Conectando por Internet a wss://broker.emqx.io:8084/mqtt | Canal: COLLAR-BIZKAIA-01
+[2026-12-04 11:12:51] [GPS     ] Entorno=A | Lat=43.226512, Lon=-2.942786 | Sats=9 | HDOP=1.24 | Err=0.93m | Estado=DENTRO
+[2026-12-04 11:12:53] [NET     ] CONECTADO a Internet · Suscrito a collar-gps-bizkaia/COLLAR-BIZKAIA-01/cmd
+[2026-12-04 11:12:56] [GPS     ] Entorno=A | Lat=43.226567, Lon=-2.942786 | Sats=10 | HDOP=1.19 | Err=1.23m | Estado=DENTRO
+[2026-12-04 11:12:56] [SMS_TX  ] ENVIADO (U/NB-IoT, retraso ~2.0s) -> C1;1;11:12:56;43.226567;-2.942786;CSQ=22 | Motivo=PERIODICO
+[2026-12-04 11:13:01] [GPS     ] Entorno=A | Lat=43.226606, Lon=-2.942761 | Sats=10 | HDOP=1.29 | Err=1.47m | Estado=DENTRO
+[2026-12-04 11:13:01] [SMS_TX  ] ENVIADO (U/LTE-M, retraso ~2.2s) -> C1;2;11:13:01;43.226606;-2.942761;CSQ=21 | Motivo=PERIODICO
+[2026-12-04 11:13:07] [GPS     ] Entorno=A | Lat=43.226660, Lon=-2.942732 | Sats=12 | HDOP=1.35 | Err=2.27m | Estado=DENTRO
+[2026-12-04 11:13:07] [SMS_TX  ] ENVIADO (U/NB-IoT, retraso ~3.7s) -> C1;3;11:13:07;43.226660;-2.942732;CSQ=25 | Motivo=PERIODICO
+[2026-12-04 11:13:12] [GPS     ] Entorno=A | Lat=43.226741, Lon=-2.942765 | Sats=10 | HDOP=1.09 | Err=4.88m | Estado=DENTRO
+[2026-12-04 11:13:12] [SMS_TX  ] ENVIADO (U/LTE-M, retraso ~2.0s) -> C1;4;11:13:12;43.226741;-2.942765;CSQ=23 | Motivo=PERIODICO
+[2026-12-04 11:13:17] [GPS     ] Entorno=A | Lat=43.226733, Lon=-2.942804 | Sats=9 | HDOP=1.24 | Err=2.65m | Estado=DENTRO
+[2026-12-04 11:13:17] [SMS_TX  ] ENVIADO (U/NB-IoT, retraso ~4.0s) -> C1;5;11:13:17;43.226733;-2.942804;CSQ=28 | Motivo=PERIODICO
+[2026-12-04 11:13:22] [GPS     ] Entorno=A | Lat=43.226733, Lon=-2.942891 | Sats=9 | HDOP=1.24 | Err=2.07m | Estado=DENTRO
+[2026-12-04 11:13:22] [SMS_TX  ] ENVIADO (U/NB-IoT, retraso ~1.2s) -> C1;6;11:13:22;43.226733;-2.942891;CSQ=26 | Motivo=PERIODICO
+[2026-12-04 11:13:27] [GPS     ] Entorno=A | Lat=43.226676, Lon=-2.942976 | Sats=9 | HDOP=1.29 | Err=4.83m | Estado=DENTRO
+[2026-12-04 11:13:27] [SMS_TX  ] ENVIADO (U/LTE-M, retraso ~2.0s) -> C1;7;11:13:27;43.226676;-2.942976;CSQ=28 | Motivo=PERIODICO
+[2026-12-04 11:13:32] [GPS     ] Entorno=A | Lat=43.226731, Lon=-2.943013 | Sats=13 | HDOP=1.06 | Err=2.63m | Estado=DENTRO
+[2026-12-04 11:13:32] [SMS_TX  ] ENVIADO (U/LTE-M, retraso ~2.1s) -> C1;8;11:13:32;43.226731;-2.943013;CSQ=24 | Motivo=PERIODICO
+[2026-12-04 11:13:37] [GPS     ] Entorno=A | Lat=43.226768, Lon=-2.943030 | Sats=13 | HDOP=1.34 | Err=1.88m | Estado=DENTRO
+[2026-12-04 11:13:37] [SMS_TX  ] ENVIADO (U/LTE-M, retraso ~2.5s) -> C1;9;11:13:37;43.226768;-2.943030;CSQ=28 | Motivo=PERIODICO
+[2026-12-04 11:13:42] [GPS     ] Entorno=A | Lat=43.226818, Lon=-2.943001 | Sats=13 | HDOP=1.15 | Err=1.41m | Estado=DENTRO
+[2026-12-04 11:13:42] [SMS_TX  ] ENVIADO (U/LTE-M, retraso ~1.3s) -> C1;10;11:13:42;43.226818;-2.943001;CSQ=26 | Motivo=PERIODICO
+[2026-12-04 11:13:46] [ZUMBADOR] Aviso acústico: oveja a 6.6 m del borde
+[2026-12-04 11:13:47] [GPS     ] Entorno=A | Lat=43.226876, Lon=-2.942933 | Sats=13 | HDOP=1.20 | Err=3.47m | Estado=AVISO_BORDE
+[2026-12-04 11:13:47] [SMS_TX  ] ENVIADO (U/LTE-M, retraso ~1.9s) -> C1;11;11:13:47;43.226876;-2.942933;CSQ=22 | Motivo=PERIODICO
+[2026-12-04 11:13:51] [VALLA   ] Oveja DENTRO de 'Monte Pagasarri' · Zumbador en silencio
+[2026-12-04 11:13:52] [GPS     ] Entorno=A | Lat=43.226868, Lon=-2.942909 | Sats=12 | HDOP=1.25 | Err=2.84m | Estado=DENTRO
+[2026-12-04 11:13:52] [SMS_TX  ] ENVIADO (U/LTE-M, retraso ~2.9s) -> C1;12;11:13:52;43.226868;-2.942909;CSQ=20 | Motivo=PERIODICO
+[2026-12-04 11:13:57] [GPS     ] Entorno=A | Lat=43.226830, Lon=-2.942978 | Sats=12 | HDOP=1.07 | Err=0.58m | Estado=DENTRO
+[2026-12-04 11:13:57] [SMS_TX  ] ENVIADO (U/LTE-M, retraso ~1.6s) -> C1;13;11:13:57;43.226830;-2.942978;CSQ=25 | Motivo=PERIODICO
+[2026-12-04 11:14:02] [ZUMBADOR] Aviso acústico: oveja a 6.3 m del borde
+[2026-12-04 11:14:02] [GPS     ] Entorno=A | Lat=43.226852, Lon=-2.943039 | Sats=13 | HDOP=0.96 | Err=0.41m | Estado=AVISO_BORDE
+[2026-12-04 11:14:02] [SMS_TX  ] ENVIADO (U/NB-IoT, retraso ~3.4s) -> C1;14;11:14:02;43.226852;-2.943039;CSQ=24 | Motivo=PERIODICO
+[2026-12-04 11:14:05] [VALLA   ] Oveja DENTRO de 'Monte Pagasarri' · Zumbador en silencio
+[2026-12-04 11:14:06] [APP_CMD ] Comando recibido desde App del Pastor: {"cmd": "set_env", "gps_env": "C"}
+[2026-12-04 11:14:06] [APP_CMD ] Entorno actualizado -> GPS=C, Red=U
+[2026-12-04 11:14:07] [GPS     ] Entorno=C | Lat=43.226752, Lon=-2.943040 | Sats=5 | HDOP=2.63 | Err=7.19m | Estado=DENTRO
+[2026-12-04 11:14:07] [SMS_TX  ] ENVIADO (U/LTE-M, retraso ~1.2s) -> C1;15;11:14:07;43.226752;-2.943040;CSQ=26 | Motivo=PERIODICO
+[2026-12-04 11:14:07] [APP_CMD ] Comando recibido desde App del Pastor: {"cmd": "set_env", "gps_env": "C"}
+[2026-12-04 11:14:07] [APP_CMD ] Entorno actualizado -> GPS=C, Red=U
+[2026-12-04 11:14:08] [APP_CMD ] Comando recibido desde App del Pastor: {"cmd": "set_env", "net_place": "M"}
+[2026-12-04 11:14:08] [APP_CMD ] Entorno actualizado -> GPS=C, Red=M
+[2026-12-04 11:14:12] [GPS     ] Entorno=C | Lat=43.226727, Lon=-2.943032 | Sats=8 | HDOP=2.74 | Err=5.06m | Estado=DENTRO
+[2026-12-04 11:14:12] [SMS_TX  ] ENVIADO (M/GPRS, retraso ~30.2s) -> C1;16;11:14:12;43.226727;-2.943032;CSQ=10 | Motivo=PERIODICO
+[2026-12-04 11:14:17] [GPS     ] Entorno=C | Lat=43.226744, Lon=-2.943040 | Sats=6 | HDOP=2.84 | Err=1.93m | Estado=DENTRO
+[2026-12-04 11:14:17] [SMS_TX  ] FALLO envío (M/GPRS) -> C1;17;11:14:17;43.226744;-2.943040;CSQ=9 | Motivo=PERIODICO (sin cobertura/pérdida)
+[2026-12-04 11:14:17] [APP_CMD ] Comando recibido desde App del Pastor: {"cmd": "set_env", "gps_env": "B"}
+[2026-12-04 11:14:17] [APP_CMD ] Entorno actualizado -> GPS=B, Red=M
+[2026-12-04 11:14:17] [APP_CMD ] Comando recibido desde App del Pastor: {"cmd": "set_env", "gps_env": "B"}
+[2026-12-04 11:14:17] [APP_CMD ] Entorno actualizado -> GPS=B, Red=M
+[2026-12-04 11:14:19] [APP_CMD ] Comando recibido desde App del Pastor: {"cmd": "set_env", "gps_env": "A"}
+[2026-12-04 11:14:19] [APP_CMD ] Entorno actualizado -> GPS=A, Red=M
+[2026-12-04 11:14:20] [APP_CMD ] Comando recibido desde App del Pastor: {"cmd": "set_env", "gps_env": "A"}
+[2026-12-04 11:14:20] [APP_CMD ] Entorno actualizado -> GPS=A, Red=M
+[2026-12-04 11:14:22] [GPS     ] Entorno=A | Lat=43.226719, Lon=-2.943080 | Sats=10 | HDOP=1.29 | Err=3.04m | Estado=DENTRO
+[2026-12-04 11:14:22] [SMS_TX  ] ENVIADO (M/LTE-M, retraso ~17.8s) -> C1;18;11:14:22;43.226719;-2.943080;CSQ=8 | Motivo=PERIODICO
+[2026-12-04 11:14:25] [APP_CMD ] Comando recibido desde App del Pastor: {"cmd": "set_env", "net_place": "V"}
+[2026-12-04 11:14:25] [APP_CMD ] Entorno actualizado -> GPS=A, Red=V
+[2026-12-04 11:14:26] [APP_CMD ] Comando recibido desde App del Pastor: {"cmd": "set_env", "net_place": "V"}
+[2026-12-04 11:14:26] [APP_CMD ] Entorno actualizado -> GPS=A, Red=V
+[2026-12-04 11:14:27] [GPS     ] Entorno=A | Lat=43.226701, Lon=-2.943126 | Sats=9 | HDOP=0.92 | Err=2.27m | Estado=DENTRO
+[2026-12-04 11:14:27] [SMS_TX  ] ENVIADO (V/LTE-M, retraso ~6.8s) -> C1;19;11:14:27;43.226701;-2.943126;CSQ=15 | Motivo=PERIODICO
+[2026-12-04 11:14:29] [APP_CMD ] Comando recibido desde App del Pastor: {"cmd": "set_env", "net_place": "U"}
+[2026-12-04 11:14:29] [APP_CMD ] Entorno actualizado -> GPS=A, Red=U
+[2026-12-04 11:14:30] [APP_CMD ] Comando recibido desde App del Pastor: {"cmd": "set_env", "net_place": "U"}
+[2026-12-04 11:14:30] [APP_CMD ] Entorno actualizado -> GPS=A, Red=U
+[2026-12-04 11:14:32] [GPS     ] Entorno=A | Lat=43.226705, Lon=-2.943217 | Sats=10 | HDOP=1.32 | Err=2.00m | Estado=DENTRO
+[2026-12-04 11:14:32] [SMS_TX  ] ENVIADO (U/LTE-M, retraso ~2.3s) -> C1;20;11:14:32;43.226705;-2.943217;CSQ=26 | Motivo=PERIODICO
+[2026-12-04 11:14:32] [APP_CMD ] Comando recibido desde App del Pastor: {"cmd": "set_env", "gps_env": "B"}
+[2026-12-04 11:14:32] [APP_CMD ] Entorno actualizado -> GPS=B, Red=U
+[2026-12-04 11:14:33] [ZUMBADOR] Aviso acústico: oveja a 6.8 m del borde
+[2026-12-04 11:14:34] [VALLA   ] Oveja DENTRO de 'Monte Pagasarri' · Zumbador en silencio
+[2026-12-04 11:14:36] [ZUMBADOR] Aviso acústico: oveja a 5.7 m del borde
+[2026-12-04 11:14:37] [VALLA   ] Oveja DENTRO de 'Monte Pagasarri' · Zumbador en silencio
+[2026-12-04 11:14:37] [GPS     ] Entorno=B | Lat=43.226687, Lon=-2.943234 | Sats=6 | HDOP=2.27 | Err=5.47m | Estado=DENTRO
+[2026-12-04 11:14:37] [SMS_TX  ] ENVIADO (U/LTE-M, retraso ~1.8s) -> C1;21;11:14:37;43.226687;-2.943234;CSQ=24 | Motivo=PERIODICO
+[2026-12-04 11:14:38] [ZUMBADOR] Aviso acústico: oveja a 4.1 m del borde
+[2026-12-04 11:14:38] [APP_CMD ] Comando recibido desde App del Pastor: {"cmd": "set_env", "gps_env": "A"}
+[2026-12-04 11:14:38] [APP_CMD ] Entorno actualizado -> GPS=A, Red=U
+[2026-12-04 11:14:40] [VALLA   ] Oveja DENTRO de 'Monte Pagasarri' · Zumbador en silencio
+[2026-12-04 11:14:42] [GPS     ] Entorno=A | Lat=43.226724, Lon=-2.943148 | Sats=9 | HDOP=1.32 | Err=1.76m | Estado=DENTRO
+[2026-12-04 11:14:42] [SMS_TX  ] ENVIADO (U/LTE-M, retraso ~2.9s) -> C1;22;11:14:42;43.226724;-2.943148;CSQ=21 | Motivo=PERIODICO
+[2026-12-04 11:14:44] [APP_CMD ] Comando recibido desde App del Pastor: {"cmd": "set_interval", "interval_s": 60}
+[2026-12-04 11:14:44] [EXP3    ] Intervalo de envío cambiado desde móvil a 60 s
+[2026-12-04 11:14:47] [GPS     ] Entorno=A | Lat=43.226759, Lon=-2.943052 | Sats=9 | HDOP=1.35 | Err=1.22m | Estado=DENTRO
+[2026-12-04 11:14:52] [GPS     ] Entorno=A | Lat=43.226803, Lon=-2.943056 | Sats=12 | HDOP=1.18 | Err=3.01m | Estado=DENTRO
+[2026-12-04 11:14:56] [ZUMBADOR] Aviso acústico: oveja a 7.5 m del borde
+[2026-12-04 11:14:56] [APP_CMD ] Comando recibido desde App del Pastor: {"cmd": "set_interval", "interval_s": 900}
+[2026-12-04 11:14:56] [EXP3    ] Intervalo de envío cambiado desde móvil a 900 s
+[2026-12-04 11:14:57] [GPS     ] Entorno=A | Lat=43.226863, Lon=-2.943007 | Sats=12 | HDOP=0.87 | Err=3.06m | Estado=AVISO_BORDE
+[2026-12-04 11:15:02] [GPS     ] Entorno=A | Lat=43.226864, Lon=-2.943035 | Sats=11 | HDOP=1.26 | Err=1.67m | Estado=AVISO_BORDE
+[2026-12-04 11:15:02] [APP_CMD ] Comando recibido desde App del Pastor: {"cmd": "set_interval", "interval_s": 5}
+[2026-12-04 11:15:02] [EXP3    ] Intervalo de envío cambiado desde móvil a 5 s
+[2026-12-04 11:15:03] [SMS_TX  ] ENVIADO (U/NB-IoT, retraso ~3.8s) -> C1;23;11:15:03;43.226848;-2.943031;CSQ=27 | Motivo=PERIODICO
+[2026-12-04 11:15:06] [APP_CMD ] Comando recibido desde App del Pastor: {"cmd": "set_interval", "interval_s": 60}
+[2026-12-04 11:15:06] [EXP3    ] Intervalo de envío cambiado desde móvil a 60 s
+[2026-12-04 11:15:06] [VALLA   ] Oveja DENTRO de 'Monte Pagasarri' · Zumbador en silencio
+[2026-12-04 11:15:07] [GPS     ] Entorno=A | Lat=43.226823, Lon=-2.943000 | Sats=11 | HDOP=1.14 | Err=2.63m | Estado=DENTRO
+[2026-12-04 11:15:07] [APP_CMD ] Comando recibido desde App del Pastor: {"cmd": "set_interval", "interval_s": 5}
+[2026-12-04 11:15:07] [EXP3    ] Intervalo de envío cambiado desde móvil a 5 s
+[2026-12-04 11:15:08] [SMS_TX  ] ENVIADO (U/NB-IoT, retraso ~3.5s) -> C1;24;11:15:08;43.226824;-2.942987;CSQ=29 | Motivo=PERIODICO
+[2026-12-04 11:15:12] [GPS     ] Entorno=A | Lat=43.226849, Lon=-2.942910 | Sats=12 | HDOP=0.95 | Err=4.32m | Estado=DENTRO
+[2026-12-04 11:15:13] [SMS_TX  ] ENVIADO (U/LTE-M, retraso ~1.1s) -> C1;25;11:15:13;43.226852;-2.942893;CSQ=29 | Motivo=PERIODICO
+[2026-12-04 11:15:15] [BOOT    ] Zona cambiada a Monte Pagasarri (M) (43.226500, -2.942800)
+[2026-12-04 11:15:17] [GPS     ] Entorno=A | Lat=43.226543, Lon=-2.942751 | Sats=9 | HDOP=1.32 | Err=3.52m | Estado=DENTRO
+[2026-12-04 11:15:18] [SMS_TX  ] ENVIADO (M/NB-IoT, retraso ~28.1s) -> C1;26;11:15:18;43.226545;-2.942749;CSQ=6 | Motivo=PERIODICO
+[2026-12-04 11:15:19] [BOOT    ] Zona cambiada a Monte Pagasarri (M) (43.226500, -2.942800)
+[2026-12-04 11:15:20] [BOOT    ] Zona cambiada a Valle de Asua (V) (43.289400, -2.921600)
+[2026-12-04 11:15:21] [BOOT    ] Zona cambiada a Monte Pagasarri (M) (43.226500, -2.942800)
+[2026-12-04 11:15:22] [GPS     ] Entorno=A | Lat=43.226517, Lon=-2.942821 | Sats=12 | HDOP=1.17 | Err=1.39m | Estado=DENTRO
+[2026-12-04 11:15:23] [SMS_TX  ] ENVIADO (M/NB-IoT, retraso ~24.5s) -> C1;27;11:15:23;43.226534;-2.942808;CSQ=4 | Motivo=PERIODICO
+[2026-12-04 11:15:26] [BOOT    ] Zona cambiada a Valle de Asua (V) (43.289400, -2.921600)
+[2026-12-04 11:15:27] [GPS     ] Entorno=A | Lat=43.289427, Lon=-2.921597 | Sats=11 | HDOP=0.95 | Err=2.47m | Estado=DENTRO
+[2026-12-04 11:15:28] [SMS_TX  ] ENVIADO (V/NB-IoT, retraso ~12.1s) -> C1;28;11:15:28;43.289413;-2.921570;CSQ=17 | Motivo=PERIODICO
+[2026-12-04 11:15:32] [GPS     ] Entorno=A | Lat=43.289471, Lon=-2.921573 | Sats=9 | HDOP=1.35 | Err=3.75m | Estado=DENTRO
+[2026-12-04 11:15:33] [SMS_TX  ] ENVIADO (V/LTE-M, retraso ~11.7s) -> C1;29;11:15:33;43.289474;-2.921538;CSQ=17 | Motivo=PERIODICO
+[2026-12-04 11:15:37] [GPS     ] Entorno=A | Lat=43.289477, Lon=-2.921485 | Sats=11 | HDOP=1.06 | Err=2.27m | Estado=DENTRO
+[2026-12-04 11:15:37] [EXP2    ] === Iniciando lote Experimento 2 (20 SMS) en lugar V ===
+[2026-12-04 11:15:37] [SMS_TX  ] ENVIADO (V/LTE-M, retraso ~7.8s) -> C1;30;11:15:37;43.289477;-2.921485;CSQ=18 | Motivo=EXP2_V_1/20
+[2026-12-04 11:15:38] [SMS_TX  ] ENVIADO (V/NB-IoT, retraso ~13.5s) -> C1;31;11:15:38;43.289490;-2.921493;CSQ=14 | Motivo=PERIODICO
+[2026-12-04 11:15:38] [SMS_TX  ] ENVIADO (V/NB-IoT, retraso ~6.9s) -> C1;32;11:15:38;43.289490;-2.921493;CSQ=14 | Motivo=EXP2_V_2/20
+[2026-12-04 11:15:39] [SMS_TX  ] ENVIADO (V/NB-IoT, retraso ~11.6s) -> C1;33;11:15:39;43.289511;-2.921489;CSQ=18 | Motivo=EXP2_V_3/20
+[2026-12-04 11:15:40] [SMS_TX  ] ENVIADO (V/NB-IoT, retraso ~12.9s) -> C1;34;11:15:40;43.289512;-2.921499;CSQ=18 | Motivo=EXP2_V_4/20
+[2026-12-04 11:15:41] [SMS_TX  ] ENVIADO (V/NB-IoT, retraso ~13.7s) -> C1;35;11:15:41;43.289519;-2.921486;CSQ=12 | Motivo=EXP2_V_5/20
+[2026-12-04 11:15:42] [GPS     ] Entorno=A | Lat=43.289523, Lon=-2.921414 | Sats=9 | HDOP=1.09 | Err=4.84m | Estado=DENTRO
+[2026-12-04 11:15:42] [SMS_TX  ] ENVIADO (V/LTE-M, retraso ~7.8s) -> C1;36;11:15:42;43.289523;-2.921414;CSQ=12 | Motivo=EXP2_V_6/20
+[2026-12-04 11:15:43] [SMS_TX  ] ENVIADO (V/NB-IoT, retraso ~8.9s) -> C1;37;11:15:43;43.289520;-2.921406;CSQ=14 | Motivo=PERIODICO
+[2026-12-04 11:15:43] [SMS_TX  ] ENVIADO (V/NB-IoT, retraso ~11.5s) -> C1;38;11:15:43;43.289520;-2.921406;CSQ=14 | Motivo=EXP2_V_7/20
+[2026-12-04 11:15:44] [SMS_TX  ] ENVIADO (V/NB-IoT, retraso ~6.5s) -> C1;39;11:15:44;43.289514;-2.921436;CSQ=16 | Motivo=EXP2_V_8/20
+[2026-12-04 11:15:45] [SMS_TX  ] ENVIADO (V/NB-IoT, retraso ~4.2s) -> C1;40;11:15:45;43.289507;-2.921422;CSQ=12 | Motivo=EXP2_V_9/20
+[2026-12-04 11:15:46] [SMS_TX  ] ENVIADO (V/NB-IoT, retraso ~9.9s) -> C1;41;11:15:46;43.289507;-2.921422;CSQ=12 | Motivo=EXP2_V_10/20
+[2026-12-04 11:15:47] [SMS_TX  ] ENVIADO (V/NB-IoT, retraso ~6.3s) -> C1;42;11:15:47;43.289492;-2.921409;CSQ=18 | Motivo=EXP2_V_11/20
+[2026-12-04 11:15:47] [GPS     ] Entorno=A | Lat=43.289486, Lon=-2.921385 | Sats=12 | HDOP=1.00 | Err=2.15m | Estado=DENTRO
+[2026-12-04 11:15:47] [SMS_TX  ] ENVIADO (V/NB-IoT, retraso ~10.6s) -> C1;43;11:15:47;43.289486;-2.921385;CSQ=13 | Motivo=EXP2_V_12/20
+[2026-12-04 11:15:48] [SMS_TX  ] ENVIADO (V/NB-IoT, retraso ~10.6s) -> C1;44;11:15:48;43.289476;-2.921352;CSQ=18 | Motivo=PERIODICO
+[2026-12-04 11:15:48] [SMS_TX  ] ENVIADO (V/NB-IoT, retraso ~13.8s) -> C1;45;11:15:48;43.289476;-2.921352;CSQ=18 | Motivo=EXP2_V_13/20
+[2026-12-04 11:15:49] [EXP2    ] === Fin lote Experimento 2 (V): 16/16 recibidos (100.0%) ===
+[2026-12-04 11:15:50] [NET     ] Desconectado del broker MQTT (reintentando automáticamente...)
+[2026-12-04 11:15:50] [BOOT    ] Simulador detenido correctamente.
+[2026-12-04 11:51:07] [BOOT    ] Iniciando simulador multi-collar (6 collares LilyGO T-SIM7000G con malla Internet)
+[2026-12-04 11:51:07] [BOOT    ] Recinto inicial: 'Cortafuegos Oeste (Rectángulo)' [forma=rectangle]
+[2026-12-04 11:51:07] [NET     ] Conectando por Internet a wss://broker.emqx.io:8084/mqtt | Canal: VERIFY-V3-FLOCK
+[2026-12-04 11:51:07] [GPS     ] Conjunto(6): 32.9x21.4m | SO=C4 NO=C4 NE=C1 SE=C1 | Estado=DENTRO
+[2026-12-04 11:51:07] [NET     ] CONECTADO a Internet · Suscrito a collar-gps-bizkaia/VERIFY-V3-FLOCK/cmd y malla collar-gps-bizkaia/VERIFY-V3-FLOCK/mesh/#
+[2026-12-04 11:51:07] [MESH_NET] C1 → TODOS [MESH_SYNC] (131 ms Internet, 5 collares) · Red de collares sincronizada por Internet
+[2026-12-04 11:51:08] [APP_CMD ] Comando desde App del Pastor: {"cmd": "set_flock_size", "count": 8}
+[2026-12-04 11:51:08] [REBANO  ] Tamaño del rebaño actualizado a 8 ovejas (C1..C8)
+[2026-12-04 11:51:09] [APP_CMD ] Comando desde App del Pastor: {"cmd": "set_enclosure", "enclosure": {"name": "Parcela en L", "type": "polygon", "shape": "l_shape", "center_lat": 43.2265, "center_lon": -2.9428, "width_m": 100, "height_m": 90}, "move_sheep": true}
+[2026-12-04 11:51:09] [VALLA   ] Recinto activo: 'Parcela en L' [forma=l_shape] centro (43.226500, -2.942800)
+[2026-12-04 11:51:10] [VALLA   ] ¡ALARMA CONJUNTO! 1/8 ovejas fuera de 'Parcela en L'
+[2026-12-04 11:51:10] [SMS_TX  ] ENVIADO (U/LTE-M, retraso ~3.2s) -> C1;1;11:51:10;43.226478;-2.942856;CSQ=27 | Motivo=ALARMA_VALLA
+[2026-12-04 11:51:10] [MESH_NET] C1 → TODOS [ALERTA_FUGA] (63 ms Internet, 7 collares) · C1 salió del recinto (+0.6 m) -> avisando al resto
+[2026-12-04 11:51:10] [MESH_NET] C2 → TODOS [ALERTA_BORDE] (63 ms Internet, 7 collares) · C2 tocó el borde (3.8 m) -> alerta preventiva
+[2026-12-04 11:51:10] [APP_CMD ] Comando desde App del Pastor: {"cmd": "mesh_ping"}
+[2026-12-04 11:51:10] [MESH_NET] C1 → TODOS [MESH_TEST] (92 ms Internet, 7 collares) · Comprobación manual de enlace entre collares por Internet
+[2026-12-04 11:51:11] [MESH_NET] C3 → TODOS [ALERTA_FUGA] (43 ms Internet, 7 collares) · C3 salió del recinto (+1.0 m) -> avisando al resto
+[2026-12-04 11:51:11] [MESH_NET] C8 → TODOS [ALERTA_FUGA] (47 ms Internet, 7 collares) · C8 salió del recinto (+0.7 m) -> avisando al resto
+[2026-12-04 11:51:11] [APP_CMD ] Comando desde App del Pastor: {"cmd": "start_transfer", "target_enclosure": {"name": "Prado Hexagonal", "type": "polygon", "shape": "hexagon", "center_lat": 43.2265, "center_lon": -2.9421, "width_m": 90, "height_m": 90}, "speed_mps": 13.0}
+[2026-12-04 11:51:11] [TRASLADO] TRASLADO GUIADO DEL CONJUNTO (8 ovejas) -> 'Prado Hexagonal' [hexagon] Dist=59.5m
+[2026-12-04 11:51:12] [GPS     ] Conjunto(8): 21.3x17.1m | SO=C6 NO=C5 NE=C2 SE=C8 | Estado=TRASLADO_GUIADO
+[2026-12-04 11:51:12] [SMS_TX  ] ENVIADO (U/LTE-M, retraso ~3.3s) -> C1;2;11:51:12;43.226479;-2.942677;CSQ=28 | Motivo=PERIODICO
+[2026-12-04 11:51:12] [MESH_NET] C1 → TODOS [GUIA_LIDER] (196 ms Internet, 7 collares) · Traslado grupal iniciado hacia 'Prado Hexagonal' (60 m)
+[2026-12-04 11:51:13] [MESH_NET] C1 → TODOS [GUIA_LIDER] (164 ms Internet, 7 collares) · Consigna traslado -> 'Prado Hexagonal' (43%)
+[2026-12-04 11:51:15] [TRASLADO] ¡TRASLADO COMPLETADO! Conjunto completo (8 ovejas) dentro de 'Prado Hexagonal'.
+[2026-12-04 11:51:15] [SMS_TX  ] ENVIADO (U/NB-IoT, retraso ~1.6s) -> C1;3;11:51:15;43.226505;-2.942475;CSQ=29 | Motivo=TRASLADO_COMPLETADO
+[2026-12-04 11:51:15] [MESH_NET] C1 → TODOS [DESTINO_OK] (76 ms Internet, 7 collares) · Todo el conjunto ha llegado a 'Prado Hexagonal'
+[2026-12-04 11:51:17] [GPS     ] Conjunto(8): 16.8x18.4m | SO=C7 NO=C4 NE=C2 SE=C6 | Estado=AVISO_BORDE
+[2026-12-04 11:51:17] [SMS_TX  ] ENVIADO (U/LTE-M, retraso ~3.9s) -> C1;4;11:51:17;43.226506;-2.942441;CSQ=27 | Motivo=PERIODICO
+[2026-12-04 11:51:20] [VALLA   ] Conjunto completo DENTRO de 'Prado Hexagonal'
+[2026-12-04 11:51:20] [MESH_NET] C6 → TODOS [HEARTBEAT_MESH] (41 ms Internet, 7 collares) · Posición compartida por Internet (43.22648, -2.94235) CSQ=26
+[2026-12-04 11:51:22] [NET     ] Desconectado del broker MQTT (reintentando automáticamente...)
+[2026-12-04 11:51:22] [BOOT    ] Simulador detenido correctamente.
